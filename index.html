@@ -277,6 +277,8 @@
     }
     .nav-links a:hover { color:var(--text); background:var(--accent-soft); --wght:680; }
     .nav-links a.active { color:var(--accent); background:var(--accent-soft); --wght:680; }
+    /* four tabs plus the résumé pill: just above the menu breakpoint they came within 5px of the logo */
+    @media (min-width:769px) and (max-width:880px){ .nav-links a { padding:8px 12px; } }
     /* the one thing a recruiter wants from every page, so it lives in the bar */
     .nav-links a.nav-resume { display:inline-flex; align-items:center; gap:7px; margin-left:6px; color:var(--text); border:1px solid var(--border-strong); padding:7px 15px; }
     .nav-links a.nav-resume:hover { border-color:var(--accent); }
@@ -937,6 +939,66 @@
     @media (max-width:600px){ .edu-meta{ align-items:flex-start; text-align:left; } .edu-crest{ height:60px; } .edu-id{ gap:var(--s4); } }
 
     /* ================================================================
+       RECENT WORK (#recent): a dated log, newest first
+       A "now" strip (what is in progress), then one row per entry:
+       date · kicker, title, text, figures, a link chip · one thumbnail.
+       Plain chips are figures; the raised chip with an arrow opens the
+       case-study section (the skills grid's look and its click handler).
+       ================================================================ */
+    .recent-wrap { padding-top:calc(var(--header-h) + var(--s4)); padding-bottom:var(--s9); }
+    .recent-wrap > .section-heading { margin-bottom:var(--s4); }
+    .recent-lede { font-size:var(--fs-500); color:var(--text-secondary); line-height:1.7; max-width:62ch; text-wrap:pretty; }
+
+    .now-strip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; background:var(--border); border:1px solid var(--border); border-radius:var(--r-panel); overflow:hidden; margin:var(--s7) 0 var(--s8); }
+    .now-cell { background:var(--bg-elev); padding:var(--s5); }
+    .now-k { display:flex; align-items:center; gap:9px; font-family:'IBM Plex Mono',monospace; font-size:var(--fs-label-sm); letter-spacing:.14em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:var(--s3); }
+    .now-k::before { content:''; width:6px; height:6px; border-radius:var(--r-pill); background:var(--signal); flex-shrink:0; }
+    .now-t { display:block; font-family:'Fraunces',serif; font-size:1.25rem; font-weight:600; color:var(--text); line-height:1.2; letter-spacing:-.01em; margin-bottom:6px; }
+    .now-v { display:block; font-size:var(--fs-400); color:var(--text-secondary); line-height:1.6; text-wrap:pretty; }
+    @media (max-width:860px){ .now-strip { grid-template-columns:1fr; } }
+
+    .log-bar { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:var(--s2) var(--s5); padding-bottom:var(--s3); border-bottom:1px solid var(--border-strong);
+      font-family:'IBM Plex Mono',monospace; font-size:var(--fs-label-sm); letter-spacing:.12em; text-transform:uppercase; color:var(--text-tertiary); }
+    /* the text runs down the middle; the date column and the thumbnail span every row,
+       and the last 1fr row takes up the slack when the thumbnail is the taller side */
+    .log-entry { display:grid; grid-template-columns:9.5rem minmax(0,1fr) minmax(0,19rem); column-gap:var(--s7);
+      grid-template-rows:auto auto auto auto 1fr;
+      grid-template-areas:"when head fig" "when text fig" "when figs fig" "when go fig" "when . fig";
+      padding:var(--s7) 0; border-bottom:1px solid var(--border); }
+    .log-when { grid-area:when; font-family:'IBM Plex Mono',monospace; }
+    .log-date { display:block; font-size:.95rem; font-weight:500; letter-spacing:.06em; text-transform:uppercase; color:var(--text); line-height:1.45; }
+    .log-to { display:block; }
+    .log-year { display:block; margin-top:2px; font-size:var(--fs-label-sm); letter-spacing:.1em; color:var(--text-tertiary); }
+    .log-new { display:inline-flex; align-items:center; gap:7px; margin-top:var(--s3); padding:4px 10px 4px 9px; border-radius:var(--r-pill);
+      background:var(--signal-soft); color:var(--signal); font-size:var(--fs-label-sm); font-weight:500; letter-spacing:.12em; text-transform:uppercase; }
+    .log-new::before { content:''; width:6px; height:6px; border-radius:var(--r-pill); background:currentColor; }
+    .log-head { grid-area:head; }
+    .log-kicker { font-family:'IBM Plex Mono',monospace; font-size:var(--fs-label-sm); letter-spacing:.12em; text-transform:uppercase; color:var(--text-secondary); margin-bottom:var(--s2); }
+    .log-title { font-family:'Fraunces',serif; font-size:var(--fs-600); font-weight:600; color:var(--text); line-height:1.2; letter-spacing:-.012em; text-wrap:balance; }
+    .log-text { grid-area:text; margin-top:var(--s3); font-size:var(--fs-400); color:var(--text-secondary); line-height:1.75; max-width:62ch; text-wrap:pretty; }
+    .log-figs { grid-area:figs; list-style:none; margin-top:var(--s4); }
+    .log-go { grid-area:go; margin-top:var(--s3); }
+    .log-fig { grid-area:fig; align-self:start; }
+    /* thumbnails share one 4:3 frame; the lightbox still shows each one whole */
+    .log-fig .img-el { aspect-ratio:4/3; height:auto; object-fit:cover; transition:border-color .25s var(--ease); }
+    .log-fig .img-el[data-src$=".png"] { object-fit:contain; }
+    .log-fig .img-el:hover { border-color:var(--border-strong); }
+    .log-fig .img-cap { color:var(--text-tertiary); }
+    /* below 1000 the date moves above the title, so the text keeps a readable measure */
+    @media (max-width:1000px){
+      .log-entry { grid-template-columns:minmax(0,1fr) minmax(0,16rem); column-gap:var(--s6);
+        grid-template-rows:auto auto auto auto auto 1fr;
+        grid-template-areas:"when fig" "head fig" "text fig" "figs fig" "go fig" ". fig"; }
+      .log-when { display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px; margin-bottom:var(--s3); }
+      .log-date, .log-to { display:inline; }
+      .log-year, .log-new { margin-top:0; }
+    }
+    @media (max-width:680px){
+      .log-entry { grid-template-columns:minmax(0,1fr); grid-template-rows:none; grid-template-areas:"when" "head" "fig" "text" "figs" "go"; padding:var(--s6) 0; }
+      .log-fig { margin-top:var(--s4); }
+    }
+
+    /* ================================================================
        MISC
        ================================================================ */
     .misc-list { display:flex; flex-direction:column; gap:var(--s6); }
@@ -1370,6 +1432,7 @@
       <div class="nav-right">
         <ul class="nav-links" id="nav-links">
           <li><a data-tab="work" role="link" tabindex="0">Work</a></li>
+          <li><a data-tab="recent" role="link" tabindex="0">Recent</a></li>
           <li><a data-tab="about" role="link" tabindex="0">About</a></li>
           <li><a data-tab="experience" role="link" tabindex="0">Experience</a></li>
           <li><a class="nav-resume" href="Kyle_Tran_Resume.pdf" target="_blank" rel="noopener">Résumé <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></a></li>
@@ -1545,6 +1608,181 @@
           <div class="proj-meta"><span class="proj-date">2023 — Present</span><span class="proj-arrow">View <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span></div>
         </div>
       </article>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ TAB: RECENT WORK ═══════════════════════ -->
+<!-- A dated log of the newest work, newest first (owner's request, 2026-11-28). Every fact
+     comes from a case study, CLAUDE.md, or the D.R.E.A.M.S site's weekly updates
+     (website/UPDATES.md in ka1e27/dreams). Each entry's arrow chip opens the case-study
+     section with the full story, through the skill chips' handler (a.cap-link[data-section]).
+     To add an entry: copy a .log-entry to the top, move the "Latest" marker onto it, and
+     change the date in .log-bar and in the footer. -->
+<section class="tab-content" data-tab="recent">
+  <div class="container recent-wrap">
+    <div class="section-label reveal">Recent work</div>
+    <h2 class="section-heading reveal">What I&rsquo;ve been <em>working on</em></h2>
+    <p class="recent-lede reveal">The latest from my projects, newest first. Each entry links to the part of its case study that tells the whole story.</p>
+
+    <dl class="now-strip reveal">
+      <div class="now-cell">
+        <dt class="now-k">Building</dt>
+        <dd><span class="now-t">D.R.E.A.M.S V3</span><span class="now-v">The survey boat&rsquo;s third generation. Next, PCBWay fabricates its boards and we print the F27 prop to measure its thrust.</span></dd>
+      </div>
+      <div class="now-cell">
+        <dt class="now-k">Designing</dt>
+        <dd><span class="now-t">Robotic arm</span><span class="now-v">Five axes, three of them on cycloidal gearboxes that pass every check. Nothing is built yet; a printed prototype comes first.</span></dd>
+      </div>
+      <div class="now-cell">
+        <dt class="now-k">Learning</dt>
+        <dd><span class="now-t">Machining</span><span class="now-v">A Tormach mill this fall, to machine the arm&rsquo;s gearbox housings. I&rsquo;m a beginner on 2.5D CNC, the CNC router and the waterjet.</span></dd>
+      </div>
+    </dl>
+
+    <div class="log-bar reveal"><span>Log · newest first</span><span>Updated <time datetime="2026-11-28">Nov 28, 2026</time></span></div>
+    <div class="log">
+
+      <!-- ka1e27/dreams, 2026-11-04 (his PCB commits) and the site's week ending Nov 6 -->
+      <article class="log-entry reveal">
+        <div class="log-when">
+          <span class="log-date"><time datetime="2026-11-04">Nov 4</time></span>
+          <span class="log-year">2026</span>
+          <span class="log-new">Latest</span>
+        </div>
+        <div class="log-head">
+          <div class="log-kicker">D.R.E.A.M.S · V3 boards</div>
+          <h3 class="log-title">Checking both boards before they&rsquo;re ordered</h3>
+        </div>
+        <p class="log-text">I checked the starter board (V3.1) and the full V3 carrier against the parts they carry. The Raspberry Pi&nbsp;5&rsquo;s mounting holes are 2.7&nbsp;mm, not the 3.2&nbsp;mm both boards had, and with the Pi hanging face down on 30&nbsp;mm standoffs, its socket has to stand about 27.5&nbsp;mm tall. On the full carrier, the GPS plug moved from 3.3&nbsp;V to 5&nbsp;V, the voltage its module is made for.</p>
+        <ul class="log-figs cap-list" aria-label="Key figures">
+          <li class="cap-item">Pi holes 3.2 &rarr; 2.7&nbsp;mm</li>
+          <li class="cap-item">Socket ~27.5&nbsp;mm tall</li>
+          <li class="cap-item">GPS plug 3.3 &rarr; 5&nbsp;V</li>
+        </ul>
+        <p class="log-go cap-list"><a class="cap-item cap-link" href="#project-boat" data-section="boat-v3" title="Survey boat · Version 3, in build">Survey boat · Version 3<svg class="cap-arrow" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></p>
+        <figure class="img-fig log-fig">
+          <img class="img-el img-clickable" data-src="images/web/dreams-v31-starter-carrier.jpg" width="1600" height="1034" alt="KiCad 3D render of the D.R.E.A.M.S V3.1 starter carrier, rev A: a green board with an XT60 battery input, the socket the Raspberry Pi 5 hangs from face down, and cable connectors along one edge" loading="lazy" decoding="async" onerror="imgFallback(this)">
+          <figcaption class="img-cap">V3.1, the starter board, in KiCad&rsquo;s 3D view</figcaption>
+        </figure>
+      </article>
+
+      <!-- boat page #boat-props; CLAUDE.md §6 (prop CFD Oct 19-28, the drive from 2026-10-29) -->
+      <article class="log-entry reveal">
+        <div class="log-when">
+          <span class="log-date"><time datetime="2026-10-19">Oct 19</time><span class="log-to"> &ndash; <time datetime="2026-10-29">Oct 29</time></span></span>
+          <span class="log-year">2026</span>
+        </div>
+        <div class="log-head">
+          <div class="log-kicker">D.R.E.A.M.S · Props &amp; drive</div>
+          <h3 class="log-title">Designing the props in CFD, and the drive around them</h3>
+        </div>
+        <p class="log-text">The props are toroidal: each blade is a closed loop. I took one 130&nbsp;mm, three-loop design through nearly 50 SolidWorks Flow Simulation runs, changing one thing at a time, and the power it needs at the 2.5-knot cruise fell from about 47&nbsp;W to about 26&nbsp;W per prop. The bigger, slower prop changed the drive too: I geared it 2:1 on a 15&nbsp;mm belt and picked a custom 150&nbsp;KV winding of the 5048 motor. Caleb, Nolan and I are now designing the propulsion system around it.</p>
+        <ul class="log-figs cap-list" aria-label="Key figures">
+          <li class="cap-item">~47 &rarr; ~26&nbsp;W per prop</li>
+          <li class="cap-item">Nearly 50 runs</li>
+          <li class="cap-item">2:1 belt · 150&nbsp;KV</li>
+        </ul>
+        <p class="log-go cap-list"><a class="cap-item cap-link" href="#project-boat" data-section="boat-props" title="Survey boat · prop design in CFD">Survey boat · Prop design<svg class="cap-arrow" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></p>
+        <figure class="img-fig log-fig">
+          <img class="img-el img-clickable" data-src="images/web/dreams-toroidal-prop-cfd.jpg" width="660" height="660" alt="Flow Simulation of an early toroidal propeller seen down its axis: three interlocking loops with flow vectors swirling around them" loading="lazy" decoding="async" onerror="imgFallback(this)">
+          <figcaption class="img-cap">An early toroidal prop in Flow Simulation, before F27</figcaption>
+        </figure>
+      </article>
+
+      <!-- boat page #boat-cfd; CLAUDE.md §6 (hull CFD, 2026-10-19) -->
+      <article class="log-entry reveal">
+        <div class="log-when">
+          <span class="log-date"><time datetime="2026-10-19">Oct 19</time></span>
+          <span class="log-year">2026</span>
+        </div>
+        <div class="log-head">
+          <div class="log-kicker">D.R.E.A.M.S · Hull CFD</div>
+          <h3 class="log-title">First CFD of the V3 hulls</h3>
+        </div>
+        <p class="log-text">I ran the V3 catamaran through SolidWorks Flow Simulation to check the drive sizing Matthew and I did by hand. With the hulls trimmed 2.5&deg; stern-down, the boat needs about 13&nbsp;N of thrust at 2.5 knots and 36&nbsp;N at 3.5 knots, where its bow wave builds, both within about 20% of our sizing model. My first run, at 7.5&deg;, gave about twice the drag at 2.5 knots, so trim matters.</p>
+        <ul class="log-figs cap-list" aria-label="Key figures">
+          <li class="cap-item">~13&nbsp;N at 2.5&nbsp;kn</li>
+          <li class="cap-item">~36&nbsp;N at 3.5&nbsp;kn</li>
+          <li class="cap-item">Within ~20% of the model</li>
+        </ul>
+        <p class="log-go cap-list"><a class="cap-item cap-link" href="#project-boat" data-section="boat-cfd" title="Survey boat · CFD of the V3 hull">Survey boat · Hull CFD<svg class="cap-arrow" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></p>
+        <figure class="img-fig log-fig">
+          <img class="img-el img-clickable" data-src="images/web/dreams-v3-cfd-3p5kn.jpg" width="1311" height="817" alt="SolidWorks Flow Simulation of the D.R.E.A.M.S V3 catamaran at 3.5 knots, flow arrows running along both hulls over a blue water surface" loading="lazy" decoding="async" onerror="imgFallback(this)">
+          <figcaption class="img-cap">The V3 catamaran at 3.5 knots, trimmed 2.5&deg; stern-down</figcaption>
+        </figure>
+      </article>
+
+      <!-- boat page #boat-v3 and #boat-team; rev F 2026-10-14 (docs/v3/V3_MECHANICAL.md), PCBWay in the week ending Oct 16 -->
+      <article class="log-entry reveal">
+        <div class="log-when">
+          <span class="log-date"><time datetime="2026-10-14">Oct 14</time><span class="log-to"> &ndash; <time datetime="2026-10-16">Oct 16</time></span></span>
+          <span class="log-year">2026</span>
+        </div>
+        <div class="log-head">
+          <div class="log-kicker">D.R.E.A.M.S · V3 electronics</div>
+          <h3 class="log-title">Carrier rev F, and a sponsor for the boards</h3>
+        </div>
+        <p class="log-text">Rev F of the V3 carrier splits real-time control between two Raspberry Pi Pico&nbsp;2s, one for the motors, winch and RC and one for the sensors, GPS and the sensor pod, and runs the boat from one fused 10S Li-ion bus. It&rsquo;s 122.1 &times; 95.5&nbsp;mm, 4 layers and 140 parts, with every cable connector on an edge. I also got PCBWay to sponsor the fabrication of our boards.</p>
+        <ul class="log-figs cap-list" aria-label="Key figures">
+          <li class="cap-item">2&times; Pico&nbsp;2</li>
+          <li class="cap-item">122.1 &times; 95.5&nbsp;mm · 4 layers</li>
+          <li class="cap-item">140 parts</li>
+        </ul>
+        <p class="log-go cap-list"><a class="cap-item cap-link" href="#project-boat" data-section="boat-system" title="Survey boat · how the V3 electronics connect">Survey boat · V3 electronics<svg class="cap-arrow" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></p>
+        <figure class="img-fig log-fig">
+          <img class="img-el img-clickable" data-src="images/web/dreams-v3-carrier-revf-top.jpg" width="1800" height="1408" alt="Top view of the D.R.E.A.M.S V3 carrier board, rev F, with the battery inputs, the Raspberry Pi header and the sensor connectors" loading="lazy" decoding="async" onerror="imgFallback(this)">
+          <figcaption class="img-cap">The V3 carrier, rev F</figcaption>
+        </figure>
+      </article>
+
+      <!-- arm page #arm-gearbox and #arm-tolerance; CLAUDE.md §6 (the build route, owner 2026-10-07) -->
+      <article class="log-entry reveal">
+        <div class="log-when">
+          <span class="log-date"><time datetime="2026-10-07">Oct 7</time></span>
+          <span class="log-year">2026</span>
+        </div>
+        <div class="log-head">
+          <div class="log-kicker">Robotic arm · Manufacturing</div>
+          <h3 class="log-title">How the arm&rsquo;s gearboxes get made</h3>
+        </div>
+        <p class="log-text">I settled how the shoulder and elbow gearboxes get made. SendCutSend laser-cuts their 7075 discs and I finish them on a Bantam desktop PCB mill, because at the shoulder&rsquo;s 42.5&nbsp;mm radius a &plusmn;0.10&nbsp;mm profile error already uses about half of the &plusmn;0.25&deg; budget. I&rsquo;ll machine the housings myself on a Tormach mill, which I&rsquo;m learning this fall.</p>
+        <ul class="log-figs cap-list" aria-label="Key figures">
+          <li class="cap-item">Laser-cut 7075 discs</li>
+          <li class="cap-item">Bantam finishing pass</li>
+          <li class="cap-item">&plusmn;0.25&deg; target</li>
+        </ul>
+        <p class="log-go cap-list"><a class="cap-item cap-link" href="#project-arm" data-section="arm-tolerance" title="Robotic arm · the tolerance budget">Robotic arm · Tolerance budget<svg class="cap-arrow" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></p>
+        <figure class="img-fig log-fig">
+          <img class="img-el img-clickable" data-src="images/web/arm-card.png" width="1020" height="1020" alt="Axial view of the cycloidal drive in CAD: the lobed disc inside its pinned ring, with the hex output carrier at the center" loading="lazy" decoding="async" onerror="imgFallback(this)">
+          <figcaption class="img-cap">A cycloidal disc inside its pinned ring, in CAD</figcaption>
+        </figure>
+      </article>
+
+      <!-- arm page #arm-sim; commit dates of ka1e27/Cycloidal-Gearbox-Simulator (2026-09-30 to 10-08).
+           Wherever the simulator appears, say it was built with AI coding agents (CLAUDE.md §6). -->
+      <article class="log-entry reveal">
+        <div class="log-when">
+          <span class="log-date"><time datetime="2026-09-30">Sep 30</time><span class="log-to"> &ndash; <time datetime="2026-10-08">Oct 8</time></span></span>
+          <span class="log-year">2026</span>
+        </div>
+        <div class="log-head">
+          <div class="log-kicker">Robotic arm · Gearbox simulator</div>
+          <h3 class="log-title">A simulator to size the arm&rsquo;s gearboxes</h3>
+        </div>
+        <p class="log-text">I specified a browser tool that sizes cycloidal gearboxes and built it with AI coding agents. It takes the arm joint by joint, works out what each joint carries in its worst pose, and checks each gearbox against the ways it can fail, from contact stress at the ring pins to the bearing&rsquo;s rated life. All three of the arm&rsquo;s gearboxes pass; the tightest check is the elbow&rsquo;s ring contact fatigue, at 0.84 of its limit.</p>
+        <ul class="log-figs cap-list" aria-label="Key figures">
+          <li class="cap-item">3 of 3 gearboxes pass</li>
+          <li class="cap-item">Tightest check 0.84</li>
+          <li class="cap-item">Runs in the browser</li>
+        </ul>
+        <p class="log-go cap-list"><a class="cap-item cap-link" href="#project-arm" data-section="arm-sim" title="Robotic arm · the gearbox simulator">Robotic arm · The simulator<svg class="cap-arrow" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a><a class="cap-item cap-link" href="https://ka1e27.github.io/Cycloidal-Gearbox-Simulator/" target="_blank" rel="noopener">Open the simulator<svg class="cap-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span class="sr-only"> (opens in a new tab)</span></a></p>
+        <figure class="img-fig log-fig">
+          <img class="img-el img-clickable" data-src="images/web/arm-gearbox-simulator.jpg" width="2000" height="1389" alt="Screenshot of the Cycloidal Gearbox Simulator on the shoulder joint: the lobed disc inside its ring of 16 pins with the loaded pins coloured by force, a bar chart of the force on each pin, and the joint passing at 0.83 of its tightest limit" loading="lazy" decoding="async" onerror="imgFallback(this)">
+          <figcaption class="img-cap">The simulator on the shoulder joint</figcaption>
+        </figure>
+      </article>
+
     </div>
   </div>
 </section>
@@ -3097,7 +3335,7 @@ while True:
 <footer>
   <div class="container-wide">
     <div class="footer-row">
-      <span class="footer-copy">© 2026 Kyle Tran · Updated Sep 2026</span>
+      <span class="footer-copy">© 2026 Kyle Tran · Updated Nov 2026</span>
       <div class="footer-links">
         <a href="mailto:kylegtran2007@gmail.com" class="footer-link"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,4 12,13 2,4"/></svg>Email</a>
         <div class="footer-sep"></div>
@@ -3358,7 +3596,7 @@ while True:
 
   // ── Per-view <title> ──
   const TITLES = {
-    'work':'Kyle Tran — Mechanical Engineer', 'about':'About — Kyle Tran', 'experience':'Experience — Kyle Tran',
+    'work':'Kyle Tran — Mechanical Engineer', 'recent':'Recent Work — Kyle Tran', 'about':'About — Kyle Tran', 'experience':'Experience — Kyle Tran',
     'project-boat':'Autonomous Survey Boat — Kyle Tran', 'project-combat':'Combat Robotics — Kyle Tran',
     'project-maze':'Maze-Navigating Robot — Kyle Tran', 'project-arm':'Adaptive Compliant Robotic Arm — Kyle Tran',
     'project-misc':'Miscellaneous Builds — Kyle Tran'
@@ -3620,7 +3858,9 @@ while True:
     const det = el.tagName === 'DETAILS' ? el : el.closest('details');
     if (det && !det.open) det.open = true;
     try { el.scrollIntoView({ behavior: smooth && !reduce ? 'smooth' : 'instant', block: 'start' }); } catch (_) { el.scrollIntoView(true); }
+    // ring the label pill, also when the id sits on the label's own wrapper (#boat-props)
     const mark = el.querySelector(':scope > .pd-section-label .section-label')
+      || (el.classList.contains('pd-section-label') && el.querySelector('.section-label'))
       || (el.classList.contains('container') && el.firstElementChild) || el;
     mark.classList.remove('jump-landed'); void mark.offsetWidth; mark.classList.add('jump-landed');
     setTimeout(() => mark.classList.remove('jump-landed'), 2600);
@@ -3686,7 +3926,8 @@ while True:
     '.hobby-card-title', '.hobby-card-blurb', '.hobby-game-name', '.img-cap', '.vid-item .img-cap',
     '.ig-feature-handle', '.ig-feature-sub', '.maker-cta-title', '.maker-cta-sub',
     '.cap-k', '.cap-item', '.contact-cta h2', '.contact-cta-lead',
-    '.exp-summary', '.edu-degree', '.edu-school', '.edu-gpa', '.edu-date', '.edu-courses-k'
+    '.exp-summary', '.edu-degree', '.edu-school', '.edu-gpa', '.edu-date', '.edu-courses-k',
+    '.recent-lede', '.now-k', '.now-t', '.now-v', '.log-bar span', '.log-date', '.log-kicker', '.log-title', '.log-text'
   ].join(',');
   const counters = {};
   function tabOf(el) { const t = el.closest('.tab-content'); return t ? t.getAttribute('data-tab') : 'site'; }
