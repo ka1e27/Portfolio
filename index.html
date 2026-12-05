@@ -722,6 +722,8 @@
     /* clear the fixed header + sticky nav when jumping */
     .pd [id] { scroll-margin-top:150px; }
     .exp-entry[id] { scroll-margin-top:calc(var(--header-h) + var(--s5)); }
+    /* a landed label gets a ring 6px outside it; the case studies' 150px keeps that clear of the header */
+    .exp-wrap > .section-label[id] { scroll-margin-top:150px; }
 
     .pd-chapter { margin:0 0 var(--s8); }
     .pd-chapter > summary { cursor:pointer; list-style:none; display:flex; align-items:center; gap:var(--s4);
@@ -931,8 +933,10 @@
     .edu-minor { font-family:'IBM Plex Mono',monospace; font-size:var(--fs-label); letter-spacing:.06em; text-transform:uppercase; color:var(--text-tertiary); margin-top:7px; }
     .edu-school { font-size:var(--fs-300); color:var(--text-secondary); margin-top:5px; }
     .edu-meta { display:flex; flex-direction:column; align-items:flex-end; gap:6px; text-align:right; flex-shrink:0; }
-    .edu-gpa { font-family:'IBM Plex Mono',monospace; font-size:var(--fs-label); letter-spacing:.06em; text-transform:uppercase; color:var(--text-tertiary); }
+    .edu-gpa, .edu-honor { font-family:'IBM Plex Mono',monospace; font-size:var(--fs-label); letter-spacing:.06em; text-transform:uppercase; color:var(--text-tertiary); }
     .edu-gpa b { color:var(--signal); font-weight:inherit; }
+    /* the honor society sits with the GPA; its name is a tone shift, not a second red */
+    .edu-honor b { color:var(--text); font-weight:inherit; }
     .edu-date { font-family:'IBM Plex Mono',monospace; font-size:var(--fs-label); color:var(--text-tertiary); letter-spacing:.04em; }
     .edu-courses { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
     .edu-courses-k { font-family:'IBM Plex Mono',monospace; font-size:var(--fs-label-sm); letter-spacing:.14em; text-transform:uppercase; color:var(--text-tertiary); margin-right:4px; }
@@ -984,6 +988,8 @@
     .log-fig .img-el[data-src$=".png"] { object-fit:contain; }
     .log-fig .img-el:hover { border-color:var(--border-strong); }
     .log-fig .img-cap { color:var(--text-tertiary); }
+    /* news with nothing to show (Pi Tau Sigma): no thumbnail, so the text takes its column */
+    .log-entry.no-fig { grid-template-areas:"when head head" "when text text" "when figs figs" "when go go" "when . ."; }
     /* below 1000 the date moves above the title, so the text keeps a readable measure */
     @media (max-width:1000px){
       .log-entry { grid-template-columns:minmax(0,1fr) minmax(0,16rem); column-gap:var(--s6);
@@ -992,9 +998,11 @@
       .log-when { display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px; margin-bottom:var(--s3); }
       .log-date, .log-to { display:inline; }
       .log-year, .log-new { margin-top:0; }
+      .log-entry.no-fig { grid-template-areas:"when when" "head head" "text text" "figs figs" "go go" ". ."; }
     }
     @media (max-width:680px){
       .log-entry { grid-template-columns:minmax(0,1fr); grid-template-rows:none; grid-template-areas:"when" "head" "fig" "text" "figs" "go"; padding:var(--s6) 0; }
+      .log-entry.no-fig { grid-template-areas:"when" "head" "text" "figs" "go"; }
       .log-fig { margin-top:var(--s4); }
     }
 
@@ -1250,6 +1258,8 @@
       .ps-title-min { font-family:'Manrope',system-ui,sans-serif; font-size:8.4pt; font-weight:500; color:#555; letter-spacing:0; }
       .ps-when { font-family:'IBM Plex Mono',monospace; font-size:7pt; color:#666; white-space:nowrap; }
       .ps-org { font-size:8.6pt; font-weight:600; color:#333; margin-top:.5mm; }
+      /* the honor society shares the school's line: a line of its own would eat page 2's spare half inch */
+      .ps-honor { font-weight:500; color:#555; }
       .ps-desc { margin-top:1mm; color:#333; }
       .ps-tech { font-family:'IBM Plex Mono',monospace; font-size:6.9pt; letter-spacing:.03em; color:#666; margin-top:1.1mm; }
 
@@ -1618,12 +1628,13 @@
      (website/UPDATES.md in ka1e27/dreams). Each entry's arrow chip opens the case-study
      section with the full story, through the skill chips' handler (a.cap-link[data-section]).
      To add an entry: copy a .log-entry to the top, move the "Latest" marker onto it, and
-     change the date in .log-bar and in the footer. -->
+     change the date in .log-bar and in the footer. News with no picture (Pi Tau Sigma)
+     drops the figure and adds .no-fig, so its text takes the thumbnail's column. -->
 <section class="tab-content" data-tab="recent">
   <div class="container recent-wrap">
     <div class="section-label reveal">Recent work</div>
     <h2 class="section-heading reveal">What I&rsquo;ve been <em>working on</em></h2>
-    <p class="recent-lede reveal">The latest from my projects, newest first. Each entry links to the part of its case study that tells the whole story.</p>
+    <p class="recent-lede reveal">The latest from my projects and from school, newest first. Each entry links to the part of the site that tells the whole story.</p>
 
     <dl class="now-strip reveal">
       <div class="now-cell">
@@ -1640,15 +1651,30 @@
       </div>
     </dl>
 
-    <div class="log-bar reveal"><span>Log · newest first</span><span>Updated <time datetime="2026-11-28">Nov 28, 2026</time></span></div>
+    <div class="log-bar reveal"><span>Log · newest first</span><span>Updated <time datetime="2026-12-05">Dec 5, 2026</time></span></div>
     <div class="log">
+
+      <!-- owner, 2026-12-05: "i joined pi tau sigma". He gave no date, so it reads Fall 2026;
+           put the induction date in when he gives it. An honor society, not a fraternity. -->
+      <article class="log-entry no-fig reveal">
+        <div class="log-when">
+          <span class="log-date">Fall</span>
+          <span class="log-year">2026</span>
+          <span class="log-new">Latest</span>
+        </div>
+        <div class="log-head">
+          <div class="log-kicker">Northeastern · Honor society</div>
+          <h3 class="log-title">Joined Pi Tau Sigma</h3>
+        </div>
+        <p class="log-text">Pi Tau Sigma is the international honor society for mechanical engineering. I joined through Northeastern&rsquo;s chapter.</p>
+        <p class="log-go cap-list"><a class="cap-item cap-link" href="#experience" data-section="exp-education" title="Experience · Education">Experience · Education<svg class="cap-arrow" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></p>
+      </article>
 
       <!-- ka1e27/dreams, 2026-11-04 (his PCB commits) and the site's week ending Nov 6 -->
       <article class="log-entry reveal">
         <div class="log-when">
           <span class="log-date"><time datetime="2026-11-04">Nov 4</time></span>
           <span class="log-year">2026</span>
-          <span class="log-new">Latest</span>
         </div>
         <div class="log-head">
           <div class="log-kicker">D.R.E.A.M.S · V3 boards</div>
@@ -3221,7 +3247,7 @@ while True:
       </div>
     </div>
 
-    <div class="section-label reveal" style="margin-top:72px">Education</div>
+    <div id="exp-education" class="section-label reveal" style="margin-top:72px">Education</div>
     <h2 class="section-heading reveal">Northeastern <em>University</em></h2>
     <div class="edu reveal">
       <div class="edu-head">
@@ -3235,6 +3261,7 @@ while True:
         </div>
         <div class="edu-meta">
           <span class="edu-gpa">GPA <b>3.87</b></span>
+          <span class="edu-honor"><b>Pi Tau Sigma</b> · Honor society</span>
           <span class="edu-date">Sep 2025 — May 2029 (expected)</span>
         </div>
       </div>
@@ -3335,7 +3362,7 @@ while True:
 <footer>
   <div class="container-wide">
     <div class="footer-row">
-      <span class="footer-copy">© 2026 Kyle Tran · Updated Nov 2026</span>
+      <span class="footer-copy">© 2026 Kyle Tran · Updated Dec 2026</span>
       <div class="footer-links">
         <a href="mailto:kylegtran2007@gmail.com" class="footer-link"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,4 12,13 2,4"/></svg>Email</a>
         <div class="footer-sep"></div>
@@ -3466,7 +3493,7 @@ while True:
       <div class="ps-h">Education</div>
       <div class="ps-item">
         <div class="ps-item-top"><div class="ps-title">B.S. Mechanical Engineering <span class="ps-title-min">· Minor in Robotics</span></div><div class="ps-when">Sep 2025 – May 2029 (exp.) · GPA 3.87</div></div>
-        <div class="ps-org">Northeastern University · Boston, MA</div>
+        <div class="ps-org">Northeastern University · Boston, MA <span class="ps-honor">· Pi Tau Sigma, mechanical engineering honor society</span></div>
         <div class="ps-tech">Cornerstone of Engineering I · Statics · Thermodynamics · Materials Science · Probability &amp; Statistics</div>
       </div>
     </div>
@@ -3926,7 +3953,7 @@ while True:
     '.hobby-card-title', '.hobby-card-blurb', '.hobby-game-name', '.img-cap', '.vid-item .img-cap',
     '.ig-feature-handle', '.ig-feature-sub', '.maker-cta-title', '.maker-cta-sub',
     '.cap-k', '.cap-item', '.contact-cta h2', '.contact-cta-lead',
-    '.exp-summary', '.edu-degree', '.edu-school', '.edu-gpa', '.edu-date', '.edu-courses-k',
+    '.exp-summary', '.edu-degree', '.edu-school', '.edu-gpa', '.edu-honor', '.edu-date', '.edu-courses-k',
     '.recent-lede', '.now-k', '.now-t', '.now-v', '.log-bar span', '.log-date', '.log-kicker', '.log-title', '.log-text'
   ].join(',');
   const counters = {};
