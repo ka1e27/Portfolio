@@ -47,9 +47,11 @@
 
   /* no letter-spacing on headings: at .07em pdftotext read "E D U C AT I O N", and a
      parser that can't find the Education heading loses the degree, GPA and dates */
+  /* gaps were 8.5pt and 4pt until 2026-12: to fit the Activities and interests line
+     the owner chose tighter gaps over cutting content. Line-height stays 1.19 */
   h2 { font-size: 10.4pt; font-weight: 700; letter-spacing: 0; text-transform: uppercase;
-       border-bottom: 1.1pt solid #111; padding-bottom: 1.2pt; margin: 8.5pt 0 3pt; }
-  .entry { margin-top: 4pt; }
+       border-bottom: 1.1pt solid #111; padding-bottom: 1.2pt; margin: 6.5pt 0 3pt; }
+  .entry { margin-top: 3.5pt; }
   .entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: 14pt; }
   .what { font-weight: 700; }
   .what .org { font-weight: 400; font-style: italic; }
@@ -137,6 +139,7 @@
   <div class="line"><span class="k">Fabrication:</span> FDM 3D printing, <span class="nb">composite layup (fiberglass, carbon fiber)</span>, laser cutter, PCB mill, soldering; <span class="nb">beginner: 2.5D CNC machining,</span> CNC router, waterjet</div>
   <div class="line"><span class="k">Electronics:</span> embedded systems, RP2040 microcontrollers, Raspberry Pi, KiCad PCB design, motor control, sensors</div>
   <div class="line"><span class="k">Programming:</span> Python, MicroPython (asyncio), MATLAB, Java, GitHub; AI coding agents (Claude Code)</div>
+  <div class="line"><span class="k">Activities and interests:</span> ASU Dance (Asian Student Union), Dragon and Lion Dance Troupe; basketball, climbing, sewing</div>
 
   <h2>Awards</h2>
   <div class="line"><span class="nb">4th, Robot Combat League National Championship, Plastic Antweight (2024)</span> <span class="sep">|</span> <span class="nb">1st, CROS March Madness (2024)</span> <span class="sep">|</span> <span class="nb">1st, BCRC Bell Brawls IV (2024)</span> <span class="sep">|</span> <span class="nb">1st, Spartan Bell Slugfest (2024)</span> <span class="sep">|</span> <span class="nb">1st, NorCal Robotics Expo (2023)</span></div>
