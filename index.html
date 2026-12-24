@@ -681,6 +681,8 @@
     .diff-table td.v2 .rev { color:var(--signal); font-family:'IBM Plex Mono',monospace; font-size:var(--fs-label-sm); letter-spacing:.06em; margin-left:8px; }
     @media (max-width:600px){ .diff-table .aspect { width:30%; white-space:normal; } .diff-table th, .diff-table td { padding:12px 14px; } }
     @media (max-width:480px){ .diff-table { table-layout:fixed; } .diff-table .aspect { width:32%; padding-right:4px; } .diff-table th:not(.aspect), .diff-table td { padding-inline:10px; } }
+    @media (max-width:350px){ .diff-table .aspect { width:33%; padding-left:10px; padding-right:2px; font-size:var(--fs-label-sm); letter-spacing:0; }
+      .diff-table th:not(.aspect), .diff-table td { padding-inline:8px 4px; } }
 
     /* key components accordion */
     .spec-details { border:1px solid var(--border); border-radius:var(--r-panel); background:var(--bg-elev); overflow:hidden; }
@@ -741,6 +743,7 @@
     .callout .c-dot { width:11px; height:11px; border-radius:var(--r-pill); background:var(--signal); box-shadow:0 0 0 4px var(--signal-soft), 0 0 0 1px var(--signal); flex-shrink:0; }
     .callout .c-label { font-family:'IBM Plex Mono',monospace; font-size:var(--fs-label-sm); letter-spacing:.05em; text-transform:uppercase; color:var(--text); background:var(--nav-menu-bg);
       border:1px solid var(--border-strong); padding:5px 9px; border-radius:6px; }
+    @media (max-width:350px){ .callout { max-width:70%; } .callout .c-label { padding:3px 7px; line-height:1.3; } }
 
     /* ── a board you can read (#boat-carrier): numbered markers on the picture,
           the parts beside it; point at either one and the other lights up ── */
@@ -819,6 +822,7 @@
       .pd-next-all { justify-self:start; }
     }
     @media (max-width:560px){ .pd-next-main { grid-template-columns:112px minmax(0,1fr); gap:var(--s4); } .pd-next-main > svg { display:none; } }
+    @media (max-width:350px){ .pd-next-main { grid-template-columns:80px minmax(0,1fr); gap:var(--s3); } }
 
     /* ================================================================
        THINGS TO PLAY WITH
@@ -1496,17 +1500,19 @@
     /* The narrow end of the 3-column case: a small laptop or a tablet on its side
        (the case beside the text), then a tablet upright (under it). "03 · Robotic
        arm" is wider than its pocket there, so the tapes tighten with the width.
+       (100vw counts a desktop scrollbar as page, so the sums leave 17px for it.)
        Beside the text, the case also takes the room the text can spare, and its
-       rows shorten to match so the photo slots stay landscape. */
+       rows shorten to match so the photo slots stay near square. */
     @media (min-width:1101px) and (max-width:1320px) {
       .sf-hero { grid-template-columns:clamp(360px,calc(18.3vw + 158px),400px) minmax(0,1fr); column-gap:clamp(40px,calc(11vw - 81px),64px); }
       .sf-fact { grid-template-columns:98px 1fr; gap:12px; }
       .sf-pockets { grid-auto-rows:clamp(104px,calc(8.2vw + 14px),122px); }
-      .sf-pocket > .dymo { padding-left:8px; padding-right:8px; letter-spacing:clamp(.01em,calc((100vw - 1087px) * .011),.17em); }
+      .sf-pocket > .dymo { padding-left:7px; padding-right:7px; letter-spacing:clamp(.01em,calc((100vw - 1094px) * .011),.17em); }
     }
     @media (min-width:641px) and (max-width:860px) {
+      .sf-insert { padding-left:12px; padding-right:12px; }
       .sf-pockets { grid-auto-rows:clamp(104px,calc(7.5vw + 56px),122px); }
-      .sf-pocket > .dymo { padding-left:7px; padding-right:7px; letter-spacing:clamp(.01em,calc((100vw - 690px) * .0156),.17em); }
+      .sf-pocket > .dymo { padding-left:7px; padding-right:7px; letter-spacing:clamp(.01em,calc((100vw - 698px) * .0156),.17em); }
     }
     @media (max-width:1100px) {
       .sf-hero { grid-template-columns:minmax(0,1fr); row-gap:var(--s6); }
