@@ -1493,8 +1493,21 @@
     @media (prefers-reduced-motion:reduce) { .sf-ob, .sf-card { transition:none; } }
     .sf-hint-touch { display:none; }
     @media (hover:none), (pointer:coarse) { .sf-hint-mouse { display:none; } .sf-hint-touch { display:inline; } }
-    /* between a tablet and a small laptop the 3-column pockets are narrower than their tape */
-    @media (min-width:641px) and (max-width:1240px) { .sf-pocket > .dymo { letter-spacing:.08em; padding-left:9px; padding-right:9px; } }
+    /* The narrow end of the 3-column case: a small laptop or a tablet on its side
+       (the case beside the text), then a tablet upright (under it). "03 · Robotic
+       arm" is wider than its pocket there, so the tapes tighten with the width.
+       Beside the text, the case also takes the room the text can spare, and its
+       rows shorten to match so the photo slots stay landscape. */
+    @media (min-width:1101px) and (max-width:1320px) {
+      .sf-hero { grid-template-columns:clamp(360px,calc(18.3vw + 158px),400px) minmax(0,1fr); column-gap:clamp(40px,calc(11vw - 81px),64px); }
+      .sf-fact { grid-template-columns:98px 1fr; gap:12px; }
+      .sf-pockets { grid-auto-rows:clamp(104px,calc(8.2vw + 14px),122px); }
+      .sf-pocket > .dymo { padding-left:8px; padding-right:8px; letter-spacing:clamp(.01em,calc((100vw - 1087px) * .011),.17em); }
+    }
+    @media (min-width:641px) and (max-width:860px) {
+      .sf-pockets { grid-auto-rows:clamp(104px,calc(7.5vw + 56px),122px); }
+      .sf-pocket > .dymo { padding-left:7px; padding-right:7px; letter-spacing:clamp(.01em,calc((100vw - 690px) * .0156),.17em); }
+    }
     @media (max-width:1100px) {
       .sf-hero { grid-template-columns:minmax(0,1fr); row-gap:var(--s6); }
       .sf-id, .sf-case, .sf-facts { grid-column:1; grid-row:auto; }
@@ -1519,7 +1532,11 @@
       .sf-labels .dymo { letter-spacing:.04em; padding-left:9px; padding-right:9px; }
       .sf-pocket > .dymo { letter-spacing:.01em; padding-left:7px; padding-right:7px; left:3px; }
     }
-    @media (max-width:345px) { .sf-pocket > .dymo { white-space:normal; max-width:calc(100% - 6px); line-height:1.2; } }
+    /* the smallest phones: tapes on two lines, and the objects keep clear of them */
+    @media (max-width:359px) {
+      .sf-pocket > .dymo { white-space:normal; max-width:calc(100% - 6px); line-height:1.2; }
+      .sf-pocket:not(.sf-slot) .sf-art { bottom:48px; }
+    }
   </style>
 </head>
 <body>
@@ -1597,7 +1614,7 @@
               <span class="dymo">04 · Maze robot</span>
             </a>
             <a class="sf-pocket sf-slot p-combat" href="#project-combat" draggable="false">
-              <span class="sf-art"><span class="sf-note" aria-hidden="true">4th nationally,<br>2024</span><span class="sf-card"><img draggable="false" src="images/web/foam/combat-slot.webp" alt="Three of the combat robots on a concrete floor" width="960" height="640" loading="lazy" decoding="async"></span></span>
+              <span class="sf-art"><span class="sf-note" aria-hidden="true">One of ten</span><span class="sf-card"><img draggable="false" src="images/web/foam/combat-slot.webp" alt="One of the combat robots on a concrete floor" width="820" height="820" loading="lazy" decoding="async"></span></span>
               <span class="dymo">02 · Combat</span>
             </a>
             <a class="sf-pocket p-plane" href="#project-misc" draggable="false">
