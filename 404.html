@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<!--
+  GitHub Pages serves this file for any address on the site that doesn't exist. It can be served
+  from any depth (/Portfolio/some/old/link), so every link here is absolute from the domain root.
+  The colors, type and robot are copies of index.html's (its [data-theme] tokens and the maze
+  tuner's drawing); change them there and here together.
+-->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page not found — Kyle Tran</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#F3F1EC">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230E0E0E'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='15' font-weight='700' fill='%23EDEDEA' text-anchor='middle'%3EKT%3C/text%3E%3C/svg%3E">
+  <script>
+    (function(){try{var t=localStorage.getItem('theme')||'light';document.documentElement.setAttribute('data-theme',t);if(t==='dark')document.querySelector('meta[name="theme-color"]').setAttribute('content','#0D0D0C');}catch(e){}})();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Manrope:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap">
+  <style>
+    [data-theme="light"] { color-scheme:light; --bg:#F3F1EC; --bg-elev:#FBFAF7; --text:#1A1A18; --text-secondary:#55534E; --text-tertiary:#6C6A64; --accent:#141312; --accent-hover:#000; --accent-contrast:#fff;
+      --border:#E3DFD6; --border-strong:#CDC8BC; --border-frame:#D2CDC1; --signal:#C8102E; --grid-line:rgba(20,19,18,.09); }
+    [data-theme="dark"] { color-scheme:dark; --bg:#0D0D0C; --bg-elev:#151513; --text:#EDEDEA; --text-secondary:#A3A19B; --text-tertiary:#8B897F; --accent:#EDEDEA; --accent-hover:#fff; --accent-contrast:#0D0D0C;
+      --border:#282824; --border-strong:#3B3A35; --border-frame:#333330; --signal:#EB4B60; --grid-line:rgba(237,237,234,.085); }
+    *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+    body { min-height:100vh; min-height:100svh; display:grid; grid-template-rows:auto 1fr; font-family:'Manrope',-apple-system,BlinkMacSystemFont,sans-serif; line-height:1.7; color:var(--text); background:var(--bg); -webkit-font-smoothing:antialiased; }
+    a { color:inherit; text-decoration:none; }
+    a:focus-visible { outline:2px solid var(--signal); outline-offset:3px; border-radius:4px; }
+    .wrap { width:100%; max-width:1500px; margin:0 auto; padding:0 clamp(20px,4vw,40px); }
+    header { border-bottom:1px solid var(--border); }
+    header .wrap { display:flex; align-items:center; height:78px; }
+    .logo b { display:block; font-family:'Fraunces',serif; font-weight:600; font-size:1.68rem; line-height:1.05; letter-spacing:-.02em; }
+    .logo span { font-family:'IBM Plex Mono',monospace; font-size:.75rem; font-weight:500; letter-spacing:.18em; text-transform:uppercase; color:var(--text-tertiary); }
+    main.wrap { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(32px,5vw,72px); align-items:center; align-content:center; padding-block:clamp(32px,6vh,72px); }
+    .label { font-family:'IBM Plex Mono',monospace; font-size:.78rem; font-weight:500; letter-spacing:.14em; text-transform:uppercase; color:var(--signal); }
+    h1 { margin:16px 0 20px; font-family:'Fraunces',serif; font-variation-settings:'opsz' 144; font-weight:600; font-size:clamp(2.6rem,5.4vw,4.6rem); line-height:1; letter-spacing:-.025em; text-wrap:balance; }
+    p { max-width:46ch; color:var(--text-secondary); text-wrap:pretty; }
+    .go { display:flex; flex-wrap:wrap; gap:10px; margin-top:28px; }
+    .btn { display:inline-flex; align-items:center; padding:13px 24px; border:1px solid var(--border-strong); border-radius:999px; background:var(--bg-elev); font-weight:600; font-size:.94rem; line-height:1.5; transition:background .3s, border-color .3s; }
+    .btn:hover { border-color:var(--accent); }
+    .btn.is-main { border-color:transparent; background:var(--accent); color:var(--accent-contrast); }
+    .btn.is-main:hover { background:var(--accent-hover); }
+    figure { border:1px solid var(--border-frame); border-radius:3px; background-color:var(--bg-elev); background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px); background-size:24px 24px; overflow:hidden; }
+    svg { display:block; width:100%; height:auto; }
+    .floor { fill:var(--bg-elev); } .wall { fill:none; stroke:var(--text); stroke-width:1.6; } .flag { fill:var(--text); }
+    .trail { fill:none; stroke:var(--signal); stroke-width:1.1; stroke-linecap:round; stroke-dasharray:1; stroke-dashoffset:0; }
+    .beam { stroke:var(--signal); stroke-width:.5; opacity:.6; } .hit { fill:var(--signal); }
+    .tread { fill:var(--signal); fill-opacity:.55; stroke:var(--text); stroke-width:.35; } .plate { fill:var(--text); } .board { fill:var(--bg-elev); } .lcd { fill:var(--text-tertiary); }
+    /* it drives in, meets the wall and stays there */
+    .bot { offset-path:path('M-14 150H74Q90 150 90 134V76Q90 60 106 60H194'); offset-distance:100%; offset-rotate:auto; }
+    @media (prefers-reduced-motion:no-preference) {
+      .bot { animation:drive 3.4s cubic-bezier(.35,.1,.5,1) .3s both; } .trail { animation:trail 3.4s cubic-bezier(.35,.1,.5,1) .3s both; } .ping { animation:ping .3s ease 3.6s both; }
+      @keyframes drive { from { offset-distance:0%; } } @keyframes trail { from { stroke-dashoffset:1; } } @keyframes ping { from { opacity:0; } }
+    }
+    @media (max-width:860px) { main.wrap { grid-template-columns:minmax(0,1fr); align-content:start; } figure { order:-1; } }
+  </style>
+</head>
+<body>
+  <header><div class="wrap"><a class="logo" href="/Portfolio/" aria-label="Kyle Tran, mechanical engineer: home"><b>Kyle Tran</b><span>Mechanical Engineer</span></a></div></header>
+  <main class="wrap">
+    <div>
+      <div class="label">404 — dead end</div>
+      <h1>There&rsquo;s no page here</h1>
+      <p>My maze robot has no map and never reverses, so a dead end is where it stays. You can head back to the start. The address may have a typo, or the page may have moved.</p>
+      <div class="go"><a class="btn is-main" href="/Portfolio/">Back to the start</a><a class="btn" href="/Portfolio/#project-maze">See the maze robot</a></div>
+    </div>
+    <figure>
+      <svg viewBox="-6 24 262 158" role="img" aria-label="Top view of a small robot stopped with its nose against the wall at the end of a corridor. The finish line is on the other side.">
+        <path class="floor" d="M-8 135H75V45H205V75H105V165H-8ZM221 45H258V75H221Z"/>
+        <path class="wall" d="M-8 134.2H74.2V44.2H205.8V75.8H105.8V165.8H-8"/>
+        <path class="wall" d="M258 44.2H220.2V75.8H258"/>
+        <path class="flag" d="M238 45h3v3h-3zM241 48h3v3h-3zM238 51h3v3h-3zM241 54h3v3h-3zM238 57h3v3h-3zM241 60h3v3h-3zM238 63h3v3h-3zM241 66h3v3h-3zM238 69h3v3h-3zM241 72h3v3h-3z"/>
+        <path class="trail" pathLength="1" d="M-14 150H74Q90 150 90 134V76Q90 60 106 60H194"/>
+        <g class="ping"><path class="beam" d="M201 55L205 50.2M201 65L205 69.8"/><circle class="hit" cx="205" cy="50.2" r="1.3"/><circle class="hit" cx="205" cy="69.8" r="1.3"/></g>
+        <g class="bot">
+          <rect class="tread" x="-10" y="-8" width="20" height="3.6" rx="1.7"/><rect class="tread" x="-10" y="4.4" width="20" height="3.6" rx="1.7"/>
+          <path class="plate" d="M-8.6-4.2H6.6L9-2V2L6.6 4.2H-8.6Z"/><rect class="board" x="-3" y="-2.5" width="8.6" height="5" rx=".5"/><rect class="lcd" x="-7.4" y="-3.3" width="2.8" height="6.6" rx=".3"/>
+        </g>
+      </svg>
+    </figure>
+  </main>
+</body>
+</html>
