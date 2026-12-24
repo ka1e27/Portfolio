@@ -942,7 +942,7 @@
        <dialog> so that full screen is showModal() on the same element; a frame that moves in the page
        starts over. .sim-slot keeps its place while it is up. */
     .sim-slot { height:640px; height:clamp(540px,calc(100svh - var(--header-h) - 146px),800px); }
-    .sim-box { position:relative; inset:auto; display:flex; flex-direction:column; width:100%; max-width:none; height:100%; max-height:none; margin:0; padding:0; border:1px solid var(--border-frame); border-radius:var(--r-frame); background:var(--bg-elev); color:inherit; overflow:hidden; }
+    .sim-box { position:relative; inset:auto; display:flex; flex-direction:column; width:100%; max-width:none; height:100%; max-height:none; margin:0; padding:0; border:1px solid var(--border-frame); border-radius:var(--r-frame); background:var(--bg-elev); color:inherit; overflow:hidden; overflow:clip; }
     .sim-box:not([open]) { display:none; }
     .sim.is-full .sim-box { position:fixed; inset:0; height:100%; height:100dvh; border:0; border-radius:0; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
     .sim-bar { flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:var(--s4); min-height:46px; padding-left:var(--s4); border-bottom:1px solid var(--border); font-family:'IBM Plex Mono',monospace; font-size:var(--fs-label); letter-spacing:.02em; color:var(--text-secondary); }
@@ -961,11 +961,12 @@
     .sim.is-still .sim-still { display:block; inset:0; width:100%; height:100%; object-fit:cover; object-position:24% 0; }
     .sim.is-lost .sim-lost { display:block; inset:auto 0 0; padding:14px var(--s4); border-top:1px solid var(--border); background:var(--bg-elev); color:var(--text-secondary); font-size:var(--fs-400); line-height:1.6; }
     .sim-lost a { color:var(--text); text-decoration:underline; text-underline-offset:3px; } .sim-lost a:hover { color:var(--signal); }
-    /* the button sits low and a little right, on the empty floor beside the arm */
-    .sim-wake { display:none; position:absolute; inset:0; width:100%; height:100%; padding:0 0 190px 12%; border:0; background:none; cursor:pointer; place-items:end center; }
+    /* the button sits low and a little right, on the empty floor beside the arm. When that spot is off the
+       bottom of the screen it waits at the edge instead, but never up over the app's own controls */
+    .sim-wake { display:none; position:absolute; inset:0; width:100%; height:100%; padding:260px 0 190px 12%; border:0; background:none; cursor:pointer; place-items:end center; }
     .sim.is-up .sim-wake, .sim.is-still:not(.is-lost) .sim-wake { display:grid; }
     .sim.is-awake .sim-wake { display:none; }
-    .sim-go { display:inline-flex; align-items:center; gap:11px; min-height:52px; padding:0 24px 0 20px; border-radius:var(--r-pill); background:var(--accent); color:var(--accent-contrast); font-family:'Manrope',sans-serif; font-size:.97rem; font-weight:600; box-shadow:var(--shadow-pop); transition:background .25s var(--ease), transform .25s var(--ease); }
+    .sim-go { position:sticky; bottom:18px; display:inline-flex; align-items:center; gap:11px; min-height:52px; padding:0 24px 0 20px; border-radius:var(--r-pill); background:var(--accent); color:var(--accent-contrast); font-family:'Manrope',sans-serif; font-size:.97rem; font-weight:600; box-shadow:var(--shadow-pop); transition:background .25s var(--ease), transform .25s var(--ease); }
     .sim-go svg { width:19px; height:19px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
     .sim-wake:hover .sim-go, .sim-wake:focus-visible .sim-go { background:var(--signal); transform:scale(1.03); }
     .sim-wake:focus-visible { outline-offset:-4px; }
@@ -976,11 +977,13 @@
     /* under 1100px of its own the app puts its joints in a strip on top and the arm in the middle, so the button moves down */
     @media (max-width:1181px){
       .sim-slot { height:660px; height:clamp(620px,calc(100svh - var(--header-h) - 146px),760px); }
-      .sim-wake { padding:0 0 104px; }
+      .sim-wake { padding:260px 0 104px; }
     }
-    /* a finger can't scroll past a drawing it can drag, so on touch and small screens it opens full screen */
+    /* a finger can't scroll past a drawing it can drag, so on touch and small screens it opens full screen.
+       Under about 640px tall the app has no room left for the arm: its joints cover its links */
     @media (max-width:820px), (pointer:coarse){
-      .sim-slot { height:600px; height:clamp(560px,80svh,680px); }
+      .sim-slot { height:680px; height:clamp(640px,100svh,700px); }
+      .sim-go { min-height:48px; padding:0 20px 0 16px; font-size:.93rem; bottom:14px; }
       .when-small { display:inline; } .when-roomy, .sim:not(.is-full) .sim-size { display:none; }
     }
 
