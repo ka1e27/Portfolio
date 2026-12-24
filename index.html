@@ -938,6 +938,52 @@
       .tuner-live dt { width:auto; } .tuner-live dd { min-width:6ch; }
     }
 
+    /* The gearbox simulator (#arm-sim-live): the app itself in a frame under a thin bar. The box is a
+       <dialog> so that full screen is showModal() on the same element; a frame that moves in the page
+       starts over. .sim-slot keeps its place while it is up. */
+    .sim-slot { height:640px; height:clamp(540px,calc(100svh - var(--header-h) - 146px),800px); }
+    .sim-box { position:relative; inset:auto; display:flex; flex-direction:column; width:100%; max-width:none; height:100%; max-height:none; margin:0; padding:0; border:1px solid var(--border-frame); border-radius:var(--r-frame); background:var(--bg-elev); color:inherit; overflow:hidden; }
+    .sim-box:not([open]) { display:none; }
+    .sim.is-full .sim-box { position:fixed; inset:0; height:100%; height:100dvh; border:0; border-radius:0; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+    .sim-bar { flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:var(--s4); min-height:46px; padding-left:var(--s4); border-bottom:1px solid var(--border); font-family:'IBM Plex Mono',monospace; font-size:var(--fs-label); letter-spacing:.02em; color:var(--text-secondary); }
+    .sim-dot { display:inline-block; width:7px; height:7px; margin-right:9px; border-radius:var(--r-pill); background:var(--signal); vertical-align:.08em; }
+    .sim-size { display:inline-flex; align-items:center; gap:9px; min-height:46px; padding:0 var(--s4); border:0; background:none; font:inherit; letter-spacing:inherit; color:var(--text); cursor:pointer; transition:color .25s var(--ease); }
+    .sim-size:hover { color:var(--signal); }
+    .sim-size svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .sim .when-full, .sim.is-full .when-page { display:none; } .sim.is-full .when-full { display:inline; }
+    .sim-view { position:relative; flex:1 1 auto; min-height:0; }
+    .sim-app { position:absolute; inset:0; display:block; width:100%; height:100%; border:0; opacity:0; }
+    .sim.is-up .sim-app { opacity:1; }
+    @media (prefers-reduced-motion:no-preference){ .sim-app { transition:opacity .4s var(--ease); } }
+    .sim-wait { position:absolute; inset:0; display:grid; place-items:center; font-family:'IBM Plex Mono',monospace; font-size:var(--fs-label); letter-spacing:.02em; color:var(--text-tertiary); }
+    .sim.is-up .sim-wait, .sim.is-still .sim-wait { display:none; } .sim.is-still .sim-bar, .sim.is-still .sim-live { display:none; }
+    .sim-still, .sim-lost { display:none; position:absolute; }
+    .sim.is-still .sim-still { display:block; inset:0; width:100%; height:100%; object-fit:cover; object-position:24% 0; }
+    .sim.is-lost .sim-lost { display:block; inset:auto 0 0; padding:14px var(--s4); border-top:1px solid var(--border); background:var(--bg-elev); color:var(--text-secondary); font-size:var(--fs-400); line-height:1.6; }
+    .sim-lost a { color:var(--text); text-decoration:underline; text-underline-offset:3px; } .sim-lost a:hover { color:var(--signal); }
+    /* the button sits low and a little right, on the empty floor beside the arm */
+    .sim-wake { display:none; position:absolute; inset:0; width:100%; height:100%; padding:0 0 190px 12%; border:0; background:none; cursor:pointer; place-items:end center; }
+    .sim.is-up .sim-wake, .sim.is-still:not(.is-lost) .sim-wake { display:grid; }
+    .sim.is-awake .sim-wake { display:none; }
+    .sim-go { display:inline-flex; align-items:center; gap:11px; min-height:52px; padding:0 24px 0 20px; border-radius:var(--r-pill); background:var(--accent); color:var(--accent-contrast); font-family:'Manrope',sans-serif; font-size:.97rem; font-weight:600; box-shadow:var(--shadow-pop); transition:background .25s var(--ease), transform .25s var(--ease); }
+    .sim-go svg { width:19px; height:19px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .sim-wake:hover .sim-go, .sim-wake:focus-visible .sim-go { background:var(--signal); transform:scale(1.03); }
+    .sim-wake:focus-visible { outline-offset:-4px; }
+    .when-small { display:none; }
+    .sim-intro { grid-template-rows:auto 1fr; }
+    .sim-intro > .pd-split-text { grid-row:span 2; }
+    @media (max-width:820px){ .sim-intro > .pd-split-text { grid-row:auto; } }
+    /* under 1100px of its own the app puts its joints in a strip on top and the arm in the middle, so the button moves down */
+    @media (max-width:1181px){
+      .sim-slot { height:660px; height:clamp(620px,calc(100svh - var(--header-h) - 146px),760px); }
+      .sim-wake { padding:0 0 104px; }
+    }
+    /* a finger can't scroll past a drawing it can drag, so on touch and small screens it opens full screen */
+    @media (max-width:820px), (pointer:coarse){
+      .sim-slot { height:600px; height:clamp(560px,80svh,680px); }
+      .when-small { display:inline; } .when-roomy, .sim:not(.is-full) .sim-size { display:none; }
+    }
+
     /* ================================================================
        ABOUT
        ================================================================ */
@@ -3177,7 +3223,7 @@ while True:
       <div class="reveal">
         <p class="pd-intro">A five-axis arm with a compliant TPU gripper that reads its own grip force. The base, shoulder and elbow run cycloidal gearboxes with a magnetic encoder on the output shaft rather than the motor, which is what makes a &plusmn;0.25&deg; static target worth aiming at. Forearm roll and the wrist are direct-drive servos with encoders of their own.</p>
         <div class="pd-links">
-          <a class="pd-link" href="https://ka1e27.github.io/Cycloidal-Gearbox-Simulator/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> Gearbox simulator <svg class="ext" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+          <a class="pd-link" href="#arm-sim-live"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.1 12 6M5.1 8l-2.9-.8M6 12l-1.9 2M7.2 2.2 8 5.1M9.04 9.69a.5.5 0 0 1 .65-.65l11 4.5a.5.5 0 0 1-.07.95l-4.35 1.04a1 1 0 0 0-.74.74l-1.04 4.35a.5.5 0 0 1-.95.07z"/></svg> Try the gearbox simulator</a>
           <a class="pd-link" href="https://github.com/ka1e27/Cycloidal-Gearbox-Simulator" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg> Simulator source <svg class="ext" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
         </div>
       </div>
@@ -3280,27 +3326,51 @@ while True:
       </div>
     </section>
 
+    <!-- The simulator itself, in a frame, so the page always runs the version that is live. The script ("The
+         gearbox simulator, in the page") loads it, keeps it asleep until it is clicked, and gives it a memory
+         of its own. The JSON at the end of the figure is what it opens on: anything left out is the app's own
+         default (its example arm). The one gearbox given here is the shoulder drive, from the same numbers as
+         the table below; to open on the whole arm, put the app's own Export JSON in its place. -->
     <section class="pd-sec" id="arm-sim">
-      <div class="pd-split">
-        <div class="pd-split-text reveal">
-          <h2 class="pd-h">The simulator that checks them</h2>
+      <div class="pd-split is-text sim-intro reveal">
+        <h2 class="pd-h">The simulator that checks them</h2>
+        <div class="pd-split-text">
           <p>I built a browser tool to size these gearboxes, the Cycloidal Gearbox Simulator. It takes the arm joint by joint (masses, link lengths, the payload), works out what each joint carries in its worst pose, and checks each gearbox against the ways it can fail: contact stress at the ring pins and output holes, for yield and for fatigue; pin and standoff bending; the ligaments between holes; undercut in the lobe profile; and the eccentric bearing&rsquo;s static load and rated life.</p>
-          <p>A check passes below 0.85 of its limit. The torques, ratios and ring sizes on this page come from one saved session, and all three gearboxes pass.</p>
+          <p>It runs below. It opens on the app&rsquo;s example arm, whose shoulder and elbow sit close to their limits: apply one of the fixes it suggests, or drag a joint and watch the loads change. &ldquo;Custom gearbox&rdquo; at the end of its list is my own shoulder drive, at its design torque.</p>
         </div>
-        <figure class="img-fig reveal">
-          <img class="img-el img-clickable" data-src="images/web/arm-gearbox-simulator.jpg" data-w="720 1200 2000" width="2000" height="1389" alt="Screenshot of the Cycloidal Gearbox Simulator on the shoulder joint: the lobed disc inside its ring of 16 pins with the loaded pins colored by force, a bar chart of the force on each pin, and the joint passing at 0.83 of its tightest limit" loading="lazy" decoding="async" onerror="imgFallback(this)">
-          <figcaption class="img-cap">The simulator on the shoulder joint &mdash; 7 of its 16 ring pins carry load at this input angle, colored by force at the design torque</figcaption>
-        </figure>
-      </div>
-      <div class="pd-split">
-        <div class="reveal">
+        <div>
           <div class="pd-note"><h3 class="r-key">Software</h3><p class="r-text">The simulator was built with AI coding agents. I specified what it models and checks &mdash; the arm load model, each failure check and its limit, and the validation cases its test suite has to match &mdash; and the agents wrote the code.</p></div>
           <div class="pd-links">
-            <a class="pd-link" href="https://ka1e27.github.io/Cycloidal-Gearbox-Simulator/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> Open the simulator <svg class="ext" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+            <a class="pd-link" href="https://ka1e27.github.io/Cycloidal-Gearbox-Simulator/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> Simulator in its own tab <svg class="ext" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
             <a class="pd-link" href="https://github.com/ka1e27/Cycloidal-Gearbox-Simulator" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg> Simulator source <svg class="ext" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
           </div>
         </div>
-        <div class="fig-stack reveal">
+      </div>
+      <figure class="img-fig sim" id="arm-sim-live" data-src="https://ka1e27.github.io/Cycloidal-Gearbox-Simulator/">
+        <div class="sim-slot">
+          <dialog class="sim-box" open aria-label="Cycloidal Gearbox Simulator">
+            <div class="sim-bar">
+              <span class="sim-state"><i class="sim-dot" aria-hidden="true"></i>Live &middot; example arm</span>
+              <button type="button" class="sim-size"><span class="when-page">Full screen</span><span class="when-full">Close</span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="when-page" d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/><path class="when-full" d="M18 6 6 18M6 6l12 12"/></svg></button>
+            </div>
+            <div class="sim-view">
+              <span class="sim-wait">Loading the simulator</span>
+              <img class="sim-still" data-src="images/web/arm-gearbox-simulator.jpg" data-w="720 1200 2000" width="2000" height="1389" alt="Screenshot of the Cycloidal Gearbox Simulator on the shoulder joint" loading="lazy" decoding="async" onerror="imgFallback(this)">
+              <p class="sim-lost">The live simulator didn&rsquo;t load here, so this is a picture of it. <a href="https://ka1e27.github.io/Cycloidal-Gearbox-Simulator/" target="_blank" rel="noopener">Open it in its own tab</a></p>
+              <button type="button" class="sim-wake"><span class="sim-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.1 12 6M5.1 8l-2.9-.8M6 12l-1.9 2M7.2 2.2 8 5.1M9.04 9.69a.5.5 0 0 1 .65-.65l11 4.5a.5.5 0 0 1-.07.95l-4.35 1.04a1 1 0 0 0-.74.74l-1.04 4.35a.5.5 0 0 1-.95.07z"/></svg><span class="when-roomy">Try it here</span><span class="when-small">Open the simulator</span></span></button>
+            </div>
+          </dialog>
+        </div>
+        <figcaption class="img-cap"><span>The Cycloidal Gearbox Simulator<span class="sim-live">, running live. Each percentage is how much of its design torque a joint carries in this pose</span></span></figcaption>
+        <script type="application/json">{"gearboxes":{"custom":{"Zp":16,"Zw":8,"D":85,"e":2.1,"L":6.35,"rr":4,"rw":4,"Db":27,"tMin":2,"discs":2,"gap":0.5,"RwOverride":null,"wall":4,"innerPinSupport":"ringClamped","discMaterial":{"E":71700,"nu":0.33,"Sy":503,"sigmaF":160,"density":2.81,"kind":"metal","form":"plate"},"outerPin":{"construction":"solid","shankDia":5,"boltYield":640,"material":{"E":200000,"nu":0.29,"Sy":370,"sigmaF":190,"density":7.87,"kind":"metal","form":"plate"},"housingMaterial":{"E":69000,"nu":0.33,"Sy":276,"sigmaF":104,"density":2.7,"kind":"metal","form":"plate"},"rootClearance":0.3,"toolRadius":1.5},"innerPin":{"construction":"standoff","od":8,"bore":4.13,"standoffYield":300,"material":{"E":200000,"nu":0.3,"Sy":300,"sigmaF":190,"density":7.85,"kind":"metal","form":"plate"}},"Treq":11.3,"Tdes":16.95,"Kc":2,"KcLife":1.3,"discShare":null,"bearing":{"name":"6704","C":1040,"C0":730},"rpm":300,"reqLifeH":2000}}}</script>
+      </figure>
+      <div class="pd-sub pd-split">
+        <div class="pd-split-text reveal">
+          <h3 class="pd-h3">What it says about my arm</h3>
+          <p>My arm is a saved session of its own, and the torques, ratios and ring sizes on this page come from it. A check passes below 0.85 of its limit, and all three gearboxes pass.</p>
+          <p>The tightest bearing check is the shoulder&rsquo;s rated life: 2,522&nbsp;h against a 2,000&nbsp;h target for its 6704. The motors get checked through their gearboxes too. Every ratio here is above the minimum its motor needs, so a stalled motor could push its gearbox past the design torque; the simulator turns that into a driver current limit for each joint, about 37&percnt; of peak current at the base, 70&percnt; at the shoulder and 84&percnt; at the elbow.</p>
+        </div>
+        <div class="reveal">
           <div class="diff-wrap">
             <table class="diff-table">
               <thead><tr><th scope="col" class="aspect">Joint</th><th scope="col">Design torque</th><th scope="col">Tightest check, share of its limit</th></tr></thead>
@@ -3311,9 +3381,6 @@ while True:
                 <tr><th scope="row" class="aspect">J4, J5 · servos</th><td class="v1">1.43&nbsp;N&middot;m</td><td class="v2">0.57 · servo torque, 2.5&nbsp;N&middot;m rated</td></tr>
               </tbody>
             </table>
-          </div>
-          <div class="pd-split-text">
-            <p>The tightest bearing check is the shoulder&rsquo;s rated life: 2,522&nbsp;h against a 2,000&nbsp;h target for its 6704. The motors get checked through their gearboxes too. Every ratio here is above the minimum its motor needs, so a stalled motor could push its gearbox past the design torque; the simulator turns that into a driver current limit for each joint, about 37&percnt; of peak current at the base, 70&percnt; at the shoulder and 84&percnt; at the elbow.</p>
           </div>
         </div>
       </div>
@@ -4200,13 +4267,13 @@ while True:
     const inc = tabs.get(to.tab), out = tabs.get(currentTab), swap = inc !== out;
     const place = () => {
       const section = to.el && typeof how.y !== 'number', y = () => section ? topOf(to.el) : how.y || 0;
+      const link = typeof how.focus === 'number' && inc.querySelectorAll('a[href]')[how.focus];
       if (section) landOn(to.el, !swap, how.ring); else scrollToY(y(), !swap);
-      if (!swap) return;
+      if (!swap) { if (link) link.focus({ preventScroll: true }); return; }
       // a page still gliding from the wheel when its link was clicked carries the last step over
       requestAnimationFrame(() => { if (Math.abs(window.scrollY - y()) > 1) scrollToY(y()); });
       if (section) return;
       // on the way back, the link that was used; on the way in, the page's title
-      const link = typeof how.focus === 'number' && inc.querySelectorAll('a[href]')[how.focus];
       const h = link || inc.querySelector('h1');
       if (h) { if (!link) h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
     };
@@ -4691,6 +4758,102 @@ while True:
     else new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (!seen) return; if (!run) start(); else if (!raf && clock / DT < run.path.length - 1) { last = 0; raf = requestAnimationFrame(tick); } }, { threshold: .35 }).observe(svg);
   })();
 
+  // ── The gearbox simulator, in the page (#arm-sim-live) ──
+  // The app itself, so the page always runs the version that is live. It loads as the reader comes near and
+  // sleeps until it is clicked: asleep it takes no wheel, touch or Tab, so the page scrolls straight past it.
+  (function () {
+    const fig = document.getElementById('arm-sim-live'); if (!fig) return;
+    const box = fig.querySelector('.sim-box'), view = fig.querySelector('.sim-view'), wake = fig.querySelector('.sim-wake'), size = fig.querySelector('.sim-size');
+    const small = matchMedia('(max-width:820px), (pointer:coarse)');       // the same line as in the styles
+    // on GitHub Pages the two sites are neighbors on one host, which is what lets the page set it up
+    const near = location.pathname.startsWith('/Portfolio/');
+    const is = (name, on) => fig.classList.toggle('is-' + name, on), big = () => fig.classList.contains('is-full');
+    let frame = null, app = null, timer = 0;                               // app: its document, once it is up
+
+    // before any of the app's code runs
+    function prepare(win) {
+      // a memory of its own: nothing done here touches a design the reader has saved in the real app
+      const kept = new Map(), design = JSON.parse(fig.querySelector('script').textContent);
+      kept.set('cgd.session.v1', JSON.stringify(Object.assign({ app: 'cycloidal-gearbox-designer', version: 2, hintsSeen: { workbench: true }, poseView: { angles: {}, az: -38, el: 26, weights: false, zoom: 1, px: 0, py: 0 } }, design, { theme: isDark() ? 'dark' : 'light' })));
+      Object.defineProperty(win, 'localStorage', { configurable: true, value: {
+        getItem: k => kept.has(k) ? kept.get(k) : null, setItem: (k, v) => { kept.set(k, String(v)); }, removeItem: k => { kept.delete(k); },
+        clear: () => kept.clear(), key: i => [...kept.keys()][i] || null, get length() { return kept.size; }
+      } });
+      // it files every joint you pick in the history: keep Back for leaving this page
+      const past = win.History.prototype; past.pushState = past.replaceState;
+      // it scrolls its lists to what is picked. The browser's own way of doing that moves this page as well
+      // (and stops a jump here halfway), so: the lists around it and nothing else, just far enough
+      win.Element.prototype.scrollIntoView = function () {
+        for (let n = this.parentElement; n; n = n.parentElement) {
+          const r = this.getBoundingClientRect(), q = n.getBoundingClientRect();
+          n.scrollLeft += Math.min(0, r.left - q.left) || Math.max(0, r.right - q.right);
+          n.scrollTop += Math.min(0, r.top - q.top) || Math.max(0, r.bottom - q.bottom);
+        }
+      };
+    }
+    function load() {
+      if (frame) return;
+      is('still', false);
+      frame = document.createElement('iframe');
+      frame.className = 'sim-app'; frame.title = 'Cycloidal Gearbox Simulator'; frame.inert = true;
+      frame.src = near ? '/Cycloidal-Gearbox-Simulator/' : fig.dataset.src;
+      frame.addEventListener('load', drawn, { once: true });
+      view.prepend(frame);
+      if (near) try { prepare(frame.contentWindow); } catch (_) {}
+      timer = setTimeout(lost, 20000);
+    }
+    let looks = 0;
+    function drawn() {
+      if (!frame) return;
+      const doc = frame.contentDocument;                                   // null when it is on another host
+      if (near && !(doc && doc.getElementById('root'))) { lost(); return; }   // not the app: an error page
+      if (doc && !doc.querySelector('.stage-panel svg') && ++looks < 90) { setTimeout(drawn, 60); return; }
+      clearTimeout(timer); app = doc; is('up', true);
+      if (!app) return;
+      const win = frame.contentWindow;
+      // in the page a plain wheel scrolls the page; the 3D view zooms on it full screen, or with ctrl or the command key
+      win.addEventListener('wheel', e => { if (!big() && !e.ctrlKey && !e.metaKey) e.stopPropagation(); }, { capture: true, passive: true });
+      // Escape leaves full screen, unless the app has something open that it closes first
+      win.addEventListener('keydown', e => { if (e.key === 'Escape' && big() && !e.target.closest('input, select, textarea') && !app.querySelector('dialog[open], [role="dialog"], [role="menu"], [role="tooltip"]')) shrink(); }, true);
+      new MutationObserver(tint).observe(html, { attributes: true, attributeFilter: ['data-theme'] }); tint();
+    }
+    // its own theme button, pressed when the page's theme changes
+    function tint() {
+      const want = 'Switch to ' + (isDark() ? 'dark' : 'light') + ' theme', b = [...app.querySelectorAll('button[aria-label]')].find(n => n.getAttribute('aria-label') === want);
+      if (b) b.click();
+    }
+    function lost() { clearTimeout(timer); if (frame) frame.remove(); frame = null; if (big()) shrink(); is('still', true); is('lost', true); }
+
+    function use(on) { is('awake', on); if (frame) { frame.inert = !on; if (on) frame.focus({ preventScroll: true }); } }
+    // marked full before it opens: opening moves the focus in, and the page would scroll to a box not yet pinned
+    function grow() { load(); is('full', true); box.close(); box.showModal(); body.style.overflow = 'hidden'; use(true); }
+    function shrink() {
+      if (box.open) box.close();
+      box.setAttribute('open', ''); is('full', false); body.style.overflow = '';
+      if (small.matches) use(false);
+      (small.matches ? wake : size).focus({ preventScroll: true });
+    }
+    wake.addEventListener('click', e => {
+      if (editing()) return;
+      if (small.matches) { grow(); return; }
+      load(); use(true);
+      // the click that wakes it also presses the button that was under it
+      if (!app || !e.detail || e.target.closest('.sim-go')) return;
+      const r = frame.getBoundingClientRect(), hit = app.elementFromPoint(e.clientX - r.left, e.clientY - r.top), b = hit && hit.closest('button, a[href], summary');
+      if (b) b.click();
+    });
+    size.addEventListener('click', () => { if (big()) shrink(); else if (!editing()) grow(); });
+    box.addEventListener('cancel', e => { if (e.target === box) { e.preventDefault(); shrink(); } });
+    box.addEventListener('close', () => { if (!box.open) shrink(); });     // closed by the browser itself (Android's Back)
+    window.addEventListener('popstate', () => { if (big()) shrink(); });
+
+    if ((navigator.connection || {}).saveData) is('still', true);          // asked to go easy on data: a picture until it is wanted
+    else if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => { if (es.some(en => en.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '700px 0px' });
+      io.observe(fig);
+    } else load();
+  })();
+
   // ── Lightbox (sequence viewer) ──
   const lb = document.getElementById('lightbox'), lbImg = document.getElementById('lb-img'), lbCap = document.getElementById('lb-cap'),
         lbCounter = document.getElementById('lb-counter'), lbClose = document.getElementById('lb-close'), lbPrev = document.getElementById('lb-prev'), lbNext = document.getElementById('lb-next');
@@ -4856,6 +5019,7 @@ while True:
     each('noscript', n => { n.innerHTML = n.textContent; });
     each('img[data-src]', n => ['src', 'srcset', 'sizes'].forEach(k => n.removeAttribute(k)));
     each('.video-spot, .drive-svg, .tuner-svg, .tp-dots', n => { n.textContent = ''; });
+    each('.sim-app', n => n.remove()); each('.sim', n => { n.className = 'img-fig sim'; });
     each('[data-edit-id]', n => ['data-edit-id', 'data-edit-type', 'contenteditable', 'spellcheck'].forEach(k => n.removeAttribute(k)));
     each('.reveal-in', n => n.classList.remove('reveal-in'));
     return doc;
