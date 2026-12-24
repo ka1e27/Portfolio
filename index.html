@@ -3350,7 +3350,7 @@ while True:
         <div class="sim-slot">
           <dialog class="sim-box" open aria-label="Cycloidal Gearbox Simulator">
             <div class="sim-bar">
-              <span class="sim-state"><i class="sim-dot" aria-hidden="true"></i>Live &middot; example arm</span>
+              <span class="sim-state"><i class="sim-dot" aria-hidden="true"></i>Live &middot; <span class="sim-what">example arm</span></span>
               <button type="button" class="sim-size"><span class="when-page">Full screen</span><span class="when-full">Close</span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="when-page" d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/><path class="when-full" d="M18 6 6 18M6 6l12 12"/></svg></button>
             </div>
             <div class="sim-view">
@@ -4779,8 +4779,10 @@ while True:
         getItem: k => kept.has(k) ? kept.get(k) : null, setItem: (k, v) => { kept.set(k, String(v)); }, removeItem: k => { kept.delete(k); },
         clear: () => kept.clear(), key: i => [...kept.keys()][i] || null, get length() { return kept.size; }
       } });
-      // it files every joint you pick in the history: keep Back for leaving this page
-      const past = win.History.prototype; past.pushState = past.replaceState;
+      // it files every joint you pick in the history: keep Back for leaving this page, and have the bar
+      // say whose gearbox is open
+      const past = win.History.prototype, put = past.replaceState, what = fig.querySelector('.sim-what'), arm = what.textContent;
+      past.pushState = past.replaceState = function () { put.apply(this, arguments); what.textContent = /^#\/custom/.test(win.location.hash) ? 'my shoulder drive' : arm; };
       // it scrolls its lists to what is picked. The browser's own way of doing that moves this page as well
       // (and stops a jump here halfway), so: the lists around it and nothing else, just far enough
       win.Element.prototype.scrollIntoView = function () {
