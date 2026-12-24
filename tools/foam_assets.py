@@ -3,10 +3,10 @@
     python tools/foam_assets.py        (run from the repo root)
 
 Writes images/web/foam/, for the landing page's first-screen tool case:
-  <name>.png + <name>-pocket.png   a trimmed CAD cutout and its matching foam
-                                   pocket on the same canvas, so the two <img>s
-                                   stack exactly
-  boat-slot.jpg, combat-slot.jpg   photo cards for the rectangular card slots
+  <name>.webp + <name>-pocket.webp   a trimmed CAD cutout and its matching foam
+                                     pocket on the same canvas, so the two <img>s
+                                     stack exactly
+  boat-slot.webp, combat-slot.webp   photo cards for the rectangular card slots
 and images/web/dreams-v1-dock-wide.jpg, the boat case study's hero crop.
 
 The pocket is the object's silhouette dilated a few px, with a finger-pull
@@ -64,6 +64,10 @@ def object_and_pocket(name, src, box, white_bg=False, notch='bottom', floor=FLOO
     W, H = im.width + 2 * PAD, im.height + 2 * PAD
     obj = Image.new('RGBA', (W, H), (0, 0, 0, 0)); obj.paste(im, (PAD, PAD), im)
     m = obj.split()[-1].point(lambda v: 255 if v > 60 else 0)
+    # foam is cut to the outline, so a gap inside the object (between the sewing machine's
+    # arm and bed) shows the floor and not an island of foam
+    outside = m.copy(); ImageDraw.floodfill(outside, (0, 0), 128)
+    m = outside.point(lambda v: 0 if v == 128 else 255)
     pocket = m.filter(ImageFilter.MaxFilter(19))                 # ~9px clearance at 2x
 
     # seat the finger notch on a real edge: a bbox's bottom-centre is empty
@@ -105,17 +109,20 @@ def object_and_pocket(name, src, box, white_bg=False, notch='bottom', floor=FLOO
     edge.putalpha(ImageChops.lighter(rim.point(lambda v: int(v * .07)), lit.point(lambda v: int(v * .20))))
     pk = Image.alpha_composite(edge, pk)
 
-    obj.save(os.path.join(OUT, f'{name}.png'), optimize=True)
-    pk.save(os.path.join(OUT, f'{name}-pocket.png'), optimize=True)
+    obj.save(os.path.join(OUT, f'{name}.webp'), quality=88, method=6)
+    pk.save(os.path.join(OUT, f'{name}-pocket.webp'), quality=82, method=6)
     print(f'{name:9s} {W}x{H}')
     return W, H
 
 
 def photo_slot(name, src, box, size):
-    """Crop a photo card for a rectangular slot. box = (left, top, right, bottom)."""
+    """Crop a photo card. box = (left, top, right, bottom)."""
     im = ImageOps.exif_transpose(Image.open(os.path.join(SRC, src))).convert('RGB')
     im = im.crop(box).resize(size, Image.LANCZOS)
-    im.save(os.path.join(OUT, f'{name}.jpg'), quality=84, optimize=True, progressive=True)
+    if name.endswith('.jpg'):       # an original, which tools/responsive_images.py makes copies of
+        im.save(os.path.join(OUT, name), quality=84, optimize=True, progressive=True)
+    else:
+        im.save(os.path.join(OUT, f'{name}.webp'), quality=78, method=6)
     print(f'{name:9s} {size[0]}x{size[1]}  from {src}')
 
 
@@ -125,9 +132,9 @@ if __name__ == '__main__':
     object_and_pocket('sewing', 'sewing-corner.png', (300, 300), notch='side')
     object_and_pocket('plane', 'plane-v1.png', (900, 300))
     # the boat sits mid-frame (y ~830-1320 of 2000); 3:2 around it keeps the water behind
-    photo_slot('boat-slot', 'dreams-v1-lake.jpg', (60, 690, 1260, 1490), (1200, 800))
-    photo_slot('combat-slot', 'combat-card.jpg', (0, 83, 2000, 1417), (1200, 800))
+    photo_slot('boat-slot', 'dreams-v1-lake.jpg', (60, 690, 1260, 1490), (960, 640))
+    photo_slot('combat-slot', 'combat-card.jpg', (0, 83, 2000, 1417), (960, 640))
     # The boat case study's hero. Its title block puts the image ~620px down, so
     # only the top ~280px clears a 900px screen; a 2:1 crop from just above the
     # bollard means the boat, not the marina, shows before scrolling.
-    photo_slot('../dreams-v1-dock-wide', 'dreams-v1-lake.jpg', (0, 790, 1500, 1540), (1500, 750))
+    photo_slot('../dreams-v1-dock-wide.jpg', 'dreams-v1-lake.jpg', (0, 790, 1500, 1540), (1500, 750))
