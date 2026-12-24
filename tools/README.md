@@ -1,5 +1,35 @@
 # tools/
 
+## responsive_images.py → images/web/r/
+
+Run it after adding, replacing or removing an image on the site. It needs Pillow.
+
+```bash
+python tools/responsive_images.py
+```
+
+`index.html` names each picture once, by its original in `images/web/`. This writes WebP
+copies of it at a few widths to `images/web/r/` and lists them on the tag as
+`data-w="720 1200 2000"`. The page's loader hands the browser that list, so a phone
+downloads a phone-sized picture. Only pictures whose original changed are remade
+(`images/web/r/made-from.json` holds a hash of each), and copies nothing uses are deleted.
+To ask for other widths, edit `data-w` on the tag and run it again. Commit the copies.
+
+A new image works without this step, because the page falls back to the original; it just
+loads slower. An image **replaced under the same name** does not: the page keeps showing
+the old copies until this has run.
+
+## foam_assets.py → images/web/foam/
+
+Cuts the landing page's foam-case pictures out of the site's own renders and photos: each
+object, the pocket it sits in (its outline, a red floor and a shadow), and the two photo
+cards. It also writes the boat's 2:1 crop, `images/web/dreams-v1-dock-wide.jpg`. Run it
+from the repo root after changing one of those renders, then run `responsive_images.py`.
+
+```bash
+python tools/foam_assets.py
+```
+
 ## resume.html → Kyle_Tran_Resume.pdf
 
 The source of the résumé that the site's Résumé buttons download. It replaced a
