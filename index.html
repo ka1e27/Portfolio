@@ -4813,6 +4813,7 @@ while True:
       const doc = frame.contentDocument;                                   // null when it is on another host
       if (near && !(doc && doc.getElementById('root'))) { lost(); return; }   // not the app: an error page
       if (doc && !doc.querySelector('.stage-panel svg') && ++looks < 90) { setTimeout(drawn, 60); return; }
+      if (near && !doc.getElementById('root').childElementCount) { lost(); return; }   // its page came but its script didn't
       clearTimeout(timer); app = doc; is('up', true);
       if (!app) return;
       const win = frame.contentWindow;
