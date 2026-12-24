@@ -133,7 +133,9 @@ if __name__ == '__main__':
     object_and_pocket('plane', 'plane-v1.png', (900, 300))
     # the boat sits mid-frame (y ~830-1320 of 2000); 3:2 around it keeps the water behind
     photo_slot('boat-slot', 'dreams-v1-lake.jpg', (60, 690, 1260, 1490), (960, 640))
-    photo_slot('combat-slot', 'combat-card.jpg', (0, 83, 2000, 1417), (960, 640))
+    # the middle robot of the three, square: the slot is 1.5:1 on a phone and taller than it is
+    # wide on a small laptop, where the whole photo came out as half robots and bare concrete
+    photo_slot('combat-slot', 'combat-card.jpg', (592, 80, 1412, 900), (820, 820))
     # The boat case study's hero. Its title block puts the image ~620px down, so
     # only the top ~280px clears a 900px screen; a 2:1 crop from just above the
     # bollard means the boat, not the marina, shows before scrolling.
