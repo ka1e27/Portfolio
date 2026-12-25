@@ -123,7 +123,7 @@
       --accent:#141312; --accent-hover:#000000; --accent-contrast:#FFFFFF;
       --accent-soft:rgba(0,0,0,.055);
       --border:#E3DFD6; --border-strong:#CDC8BC; --border-frame:#D2CDC1;
-      --nav-bg:rgba(243,241,236,.72); --nav-menu-bg:rgba(243,241,236,.97);
+      --nav-bg:rgba(243,241,236,.72); --header-bg:rgba(243,241,236,.94); --nav-menu-bg:rgba(243,241,236,.97);
       --signal:#C8102E; --signal-soft:rgba(200,16,46,.12); --signal-strong:#A50D26;
       --grid-line-strong:rgba(20,19,18,.09);
       --selection-bg:#141312; --selection-text:#FFFFFF;
@@ -139,7 +139,7 @@
       --accent:#EDEDEA; --accent-hover:#FFFFFF; --accent-contrast:#0D0D0C;
       --accent-soft:rgba(255,255,255,.07);
       --border:#282824; --border-strong:#3B3A35; --border-frame:#333330;
-      --nav-bg:rgba(13,13,12,.7); --nav-menu-bg:rgba(13,13,12,.97);
+      --nav-bg:rgba(13,13,12,.7); --header-bg:rgba(13,13,12,.94); --nav-menu-bg:rgba(13,13,12,.97);
       --signal:#EB4B60; --signal-soft:rgba(235,75,96,.15); --signal-strong:#FF6B7F;
       --grid-line-strong:rgba(237,237,234,.085);
       --selection-bg:#EB4B60; --selection-text:#0D0D0C;
@@ -259,7 +259,8 @@
     }
 
     /* ── header ───────────────────────────────────────────────────────── */
-    #header { position:fixed; top:0; left:0; right:0; z-index:1000; background:var(--nav-bg);
+    /* nearly solid, so the links still read where a browser doesn't draw the blur */
+    #header { position:fixed; top:0; left:0; right:0; z-index:1000; background:var(--header-bg);
       backdrop-filter:blur(22px) saturate(1.4); -webkit-backdrop-filter:blur(22px) saturate(1.4);
       border-bottom:1px solid var(--border); transition:var(--transition-theme); }
     .nav-inner { display:flex; align-items:center; justify-content:space-between; height:var(--header-h); }
