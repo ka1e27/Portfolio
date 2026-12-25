@@ -64,6 +64,25 @@ await evaluate(`(async () => {
   document.querySelectorAll('img').forEach(i => { i.loading = 'eager'; if (!i.getAttribute('src') && i.dataset.src) i.src = i.dataset.src; });
   await Promise.race([Promise.all([...document.images].map(i => i.decode().catch(() => {}))), new Promise(r => setTimeout(r, 12000))]);
   await document.fonts.ready; return 1; })()`);
+// Each picture goes in at its printed size, as a JPEG on white: 300 dots per inch for a
+// photo, 600 for a render or a drawing (the PNGs). At full size the brief's ten pictures
+// made a 3.6 MB file, which some application forms refuse.
+await evaluate(`(async () => {
+  for (const i of document.images) {
+    const box = i.getBoundingClientRect(), w = i.naturalWidth, h = i.naturalHeight;
+    if (!box.width || !w) continue;
+    const fit = getComputedStyle(i).objectFit === 'cover' ? Math.max : Math.min;
+    const dpi = /\\.png/i.test(i.currentSrc) ? 600 : 300;
+    const k = Math.min(1, fit(box.width / w, box.height / h) * dpi / 96);
+    const c = document.createElement('canvas');
+    c.width = Math.round(w * k); c.height = Math.round(h * k);
+    const g = c.getContext('2d');
+    g.imageSmoothingQuality = 'high'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(i, 0, 0, c.width, c.height);
+    i.removeAttribute('srcset'); i.src = c.toDataURL('image/jpeg', .88);
+    await i.decode();
+  }
+  return 1; })()`);
 await sleep(600);
 if (title) await evaluate(`document.title = ${JSON.stringify(title)}; 1`);   // the PDF's Title field
 const fonts = await evaluate(`[...document.fonts].map(f => f.family.replace(/"/g, '') + ' ' + f.weight + ' ' + f.status)`);

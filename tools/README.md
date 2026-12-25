@@ -42,7 +42,7 @@ python -m http.server 8099          # from the repo root; fonts load from Google
 node tools/print-pdf.mjs http://127.0.0.1:8099/tools/resume.html Kyle_Tran_Resume.pdf
 ```
 
-Check that it still says `pages=1`. Things to watch for:
+Check that it still says `pages=1`: only about 0.05 in is left at the foot. Things to watch for:
 - A line that can't wrap (for example `white-space:nowrap` with no spaces between
   items) makes Chrome shrink the whole page to fit it, so every font goes small.
 - Keep literal spaces around the `|` separators. Text extractors, and so ATS
@@ -64,8 +64,10 @@ comes from the page's own `@page` rule; an optional third argument sets the PDF'
 Title field. It fetches webfonts as Chrome 60, because Google Fonts gives current
 browsers one variable file per family, which Chrome can only embed as Type 3 glyph
 drawings, and gives older browsers one static file per weight, which embeds as
-TrueType. It prints the page count and exits non-zero if a webfont failed to load or
-any Type 3 font got in.
+TrueType. It also shrinks each picture to the size it prints at (300 dots per inch for a
+photo, 600 for a PNG render or drawing) and puts it in as a JPEG on white; at full size
+the brief's pictures made a 3.6 MB file. It prints the page count and exits non-zero if a
+webfont failed to load or any Type 3 font got in.
 
 ## Kyle_Tran_Portfolio.pdf (the two-page brief)
 
@@ -80,7 +82,7 @@ changes**, or the site serves a stale copy:
 node tools/print-pdf.mjs http://127.0.0.1:8099/index.html Kyle_Tran_Portfolio.pdf "Kyle Tran Portfolio"
 ```
 
-Expect 2 pages at about 1.8 MB with `type3 fonts: 0`. The brief prints on US Letter
+Expect 2 pages at about 0.9 MB with `type3 fonts: 0`. The brief prints on US Letter
 (it was A4 until 2026-09; US recruiters print on Letter). Both pages keep about half
 an inch spare at the bottom, because Ctrl+P in Safari or Firefox sets text slightly
 differently from Chrome. Check that margin after edits, since a page that runs over
@@ -93,8 +95,9 @@ What keeps it readable to parsers (the résumé rules, applied to the brief):
   a line reader pair each label with the wrong number.
 - Skill items are `.nb` (no wrap), so a line never breaks inside a term. pdftotext
   drops a line-end hyphen and "simulation-first" became "simulationfirst".
-- Standard section names (Projects, Leadership experience, Education, Skills, Awards),
-  straight apostrophes, no `&nbsp;`, "to" instead of arrows.
+- Standard section names (Projects, Education, Leadership experience, Skills), straight
+  apostrophes, no `&nbsp;`, "to" instead of arrows. Page 2 opens with six decisions under
+  "Engineering Detail"; a parser reads those as text and loses nothing by it.
 
 `generate-portfolio-pdf.js` is the older Playwright route. Don't use it for the
 committed file: it doesn't fetch static fonts, so its PDF has Type 3 fonts.
