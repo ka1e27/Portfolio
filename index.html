@@ -1167,7 +1167,7 @@
 
     .exp-summary { font-size:1.06rem; color:var(--text-secondary); line-height:1.7; max-width:52ch; }
     /* education block */
-    .edu { border:1px solid var(--border); border-radius:var(--r-panel); background:var(--bg-elev); padding:var(--s5) var(--s6); }
+    .edu { container-type:inline-size; border:1px solid var(--border); border-radius:var(--r-panel); background:var(--bg-elev); padding:var(--s5) var(--s6); }
     .edu-head { display:flex; align-items:flex-start; justify-content:space-between; gap:var(--s5); flex-wrap:wrap; padding-bottom:var(--s4); border-bottom:1px solid var(--border); margin-bottom:var(--s4); }
     /* The husky pairs with the degree block rather than sitting as a third
        child of .edu-head: that row is justify-content:space-between, and a
@@ -1183,9 +1183,13 @@
     /* the honor society sits with the GPA; its name is a tone shift, not a second red */
     .edu-honor b { color:var(--text); font-weight:inherit; }
     .edu-date { font-family:'IBM Plex Mono',monospace; font-size:var(--fs-label); color:var(--text-tertiary); letter-spacing:.04em; }
-    .edu-courses { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-    .edu-courses-k { font-family:'IBM Plex Mono',monospace; font-size:var(--fs-label-sm); letter-spacing:.14em; text-transform:uppercase; color:var(--text-tertiary); margin-right:4px; }
-    @media (max-width:600px){ .edu-meta{ align-items:flex-start; text-align:left; } .edu-crest{ height:60px; } .edu-id{ gap:var(--s4); } }
+    /* one grid for both terms, so their chips start together and wrap beside the label, not under it */
+    .edu-courses { display:grid; grid-template-columns:max-content minmax(0,1fr); align-items:baseline; gap:var(--s3) var(--s4); }
+    .edu-courses-k { font-family:'IBM Plex Mono',monospace; font-size:var(--fs-label-sm); letter-spacing:.14em; text-transform:uppercase; color:var(--text-tertiary); }
+    /* in a card too narrow for both, the GPA block goes under the degree and reads from the left */
+    @container (max-width:680px){ .edu-head{ flex-direction:column; } .edu-meta{ flex-flow:row wrap; align-items:baseline; gap:6px var(--s5); text-align:left; } }
+    @media (max-width:600px){ .edu-meta{ align-items:flex-start; text-align:left; } .edu-crest{ height:60px; } .edu-id{ gap:var(--s4); }
+      .edu-courses{ grid-template-columns:minmax(0,1fr); row-gap:var(--s2); } .edu-courses-k:not(:first-child){ margin-top:var(--s3); } }
 
     /* ================================================================
        RECENT WORK (#recent): a dated log, newest first
@@ -1355,7 +1359,7 @@
     .cap-cell:hover { background:var(--bg-elev); }
     .cap-k { display:flex; align-items:center; gap:9px; font-family:'IBM Plex Mono',monospace; font-size:var(--fs-label-sm); letter-spacing:.14em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:14px; }
     .cap-k::before { content:''; width:6px; height:6px; border-radius:var(--r-pill); background:var(--signal); flex-shrink:0; }
-    .cap-list { display:flex; flex-wrap:wrap; gap:8px; }
+    .cap-list { display:flex; flex-wrap:wrap; gap:8px; list-style:none; }
     .cap-item { font-family:'IBM Plex Mono',monospace; font-size:var(--fs-label); font-weight:500; color:var(--text); background:var(--accent-soft); border-radius:var(--r-pill); padding:6px 13px; letter-spacing:.02em; }
     /* 7 cells in a 2-col grid leaves the last one beside a gap; let it span */
     .cap-cell:last-child:nth-child(odd) { grid-column:1 / -1; }
@@ -4050,13 +4054,23 @@ while True:
               <span class="edu-date">Sep 2025 – May 2029 (expected)</span>
             </div>
           </div>
-          <div class="edu-courses">
-            <span class="edu-courses-k">Coursework</span>
-            <span class="cap-item">Thermodynamics</span>
-            <span class="cap-item">Materials Science</span>
-            <span class="cap-item">Statics</span>
-            <span class="cap-item">Probability &amp; Statistics</span>
-          </div>
+          <dl class="edu-courses">
+            <dt class="edu-courses-k">Coursework</dt>
+            <dd><ul class="cap-list">
+              <li class="cap-item">Thermodynamics</li>
+              <li class="cap-item">Materials Science</li>
+              <li class="cap-item">Statics</li>
+              <li class="cap-item">Probability &amp; Statistics</li>
+            </ul></dd>
+            <!-- enrolled, not taken yet: once the term ends, move these up into Coursework -->
+            <dt class="edu-courses-k">Spring 2027</dt>
+            <dd><ul class="cap-list">
+              <li class="cap-item">Robot Dynamics &amp; Control</li>
+              <li class="cap-item">Dynamics</li>
+              <li class="cap-item">Mechanics of Materials</li>
+              <li class="cap-item">Fluid Mechanics</li>
+            </ul></dd>
+          </dl>
         </div>
       </div>
     </section>
@@ -4321,6 +4335,7 @@ while True:
       <div class="ps-item">
         <div class="ps-item-top"><div class="ps-title">B.S. Mechanical Engineering <span class="ps-title-min">· Minor in Robotics</span></div><div class="ps-when">Sep 2025 – May 2029 (exp.) · GPA 3.86</div></div>
         <div class="ps-org">Northeastern University · Boston, MA <span class="ps-honor">· Pi Tau Sigma, mechanical engineering honor society (top 25%)</span></div>
+        <div class="ps-org"><span class="ps-honor">Coursework through spring 2027: Robot Dynamics and Control, Dynamics, Mechanics of Materials, Fluid Mechanics, Thermodynamics</span></div>
       </div>
     </div>
 
