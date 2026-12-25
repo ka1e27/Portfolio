@@ -16,7 +16,7 @@ import { join, resolve } from 'node:path';
 
 const [, , url, out, title] = process.argv;
 if (!url || !out) { console.error('usage: node tools/print-pdf.mjs <url> <out.pdf> [pdf title]'); process.exit(2); }
-const PORT = 9366;
+const PORT = 9300 + process.pid % 600;   // its own port and profile, so two prints can run at once
 // Absolute, always: a relative --user-data-dir falls back to the owner's real
 // Chrome profile, which is in use, and Chrome exits at once with code 21.
 const PROFILE = resolve(tmpdir(), `print-pdf-${PORT}`);

@@ -91,7 +91,7 @@ prints a third one.
 What keeps it readable to parsers (the résumé rules, applied to the brief):
 - Letter-spacing at `.03em` or less on anything a parser must read. At `.1em` and up,
   pdfminer reads "M E C H A N I C A L".
-- Each stat is one line, value first ("3.87 GPA"). A label stacked over its value made
+- Each stat is one line, value first ("3.86 GPA"). A label stacked over its value made
   a line reader pair each label with the wrong number.
 - Skill items are `.nb` (no wrap), so a line never breaks inside a term. pdftotext
   drops a line-end hyphen and "simulation-first" became "simulationfirst".
@@ -107,7 +107,7 @@ committed file: it doesn't fetch static fonts, so its PDF has Type 3 fonts.
 Source for `images/web/og-card.jpg`, the 1200×630 card that LinkedIn, Slack and
 iMessage show when someone shares the site. It uses the light theme (since
 2026-09-23), like the site's default. It repeats the class year and three
-stats (4th national, 16 team podiums, 3.87 GPA) as pixels, so re-render it when
+stats (4th national, 16 team podiums, 3.86 GPA) as pixels, so re-render it when
 any of those change. Chrome needs no install; the page loads Google Fonts, so run
 it online. Give Chrome its own `--user-data-dir`: without one it tries the owner's
 open profile and exits without a screenshot.
