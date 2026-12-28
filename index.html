@@ -838,9 +838,10 @@
 
     /* ================================================================
        THINGS TO PLAY WITH
-       A gearbox to turn (#arm-drive), a gain to tune (#maze-tuner) and a
-       prop's design log to run through (#prop-log). The main script draws
-       them, and they are the projects' real numbers doing what they do.
+       A gearbox to turn (#arm-drive), a gain to tune (#maze-tuner), a
+       prop's design log to run through (#prop-log) and a night of its
+       tests to replay (#prop-night). The main script draws them, and
+       they are the projects' real numbers doing what they do.
        ================================================================ */
     .play-range { display:block; }
     .play-range label { display:flex; justify-content:space-between; gap:var(--s4); margin-bottom:var(--s2); font-family:'IBM Plex Mono',monospace; font-size:var(--fs-label); letter-spacing:.06em; text-transform:uppercase; color:var(--text-secondary); }
@@ -1014,6 +1015,96 @@
       .plog-what { min-height:4.8em; }
       .plog-dims { grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s3) var(--s4); }
       .plog-all summary { padding-inline:16px; }
+    }
+
+    /* who does what in a round of prop tests: my steps on the left, the agent's list on the right, repeating.
+       It runs clockwise; where it's too narrow for two columns it is one list, top to bottom. */
+    .duo-box { container-type:inline-size; }   /* not on the figure: that would cut its caption off from the page's FIG count */
+    .duo { display:grid; padding:var(--s5); }
+    .duo .flow-steps { position:relative; }
+    .duo .flow-dot { margin-top:.42em; align-self:flex-start; }
+    .duo-ai { position:relative; padding-right:22px; margin-top:42px; }
+    .duo-me.is-last { margin-top:26px; }
+    /* one list: down from each group to the next */
+    .duo-ai::before, .duo-me.is-last li:first-child::before { content:''; position:absolute; left:21px; top:-25px; width:1.5px; height:18px; background:var(--text-tertiary); }
+    .duo-ai::after, .duo-me.is-last li:first-child::after { content:''; position:absolute; left:17px; top:-8px; border:5px solid transparent; border-bottom:0; border-top:6px solid var(--text-tertiary); }
+    .duo-ai::before { top:-34px; } .duo-ai::after { top:-17px; }
+    /* the agent's side goes round again for the next test */
+    .duo-ai .flow-steps::before { content:''; position:absolute; left:100%; top:20px; bottom:20px; width:16px; border:1.5px solid var(--text-tertiary); border-left:0; border-radius:0 7px 7px 0; }
+    .duo-ai .flow-steps::after { content:''; position:absolute; left:calc(100% + 1px); top:15.5px; border:5px solid transparent; border-left:0; border-right:6px solid var(--text-tertiary); }
+    @container (min-width:500px){
+      .duo { grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); grid-template-rows:auto 1fr; column-gap:60px; padding:var(--s6); }
+      .duo-ai { grid-area:1/2/3/3; margin-top:0; }
+      .duo-ai::before, .duo-ai::after { content:none; }
+      .duo-me.is-last { display:flex; flex-direction:column; margin-top:0; }
+      .duo-me.is-last .flow-steps { flex-direction:column-reverse; }
+      /* across to the agent, and back */
+      .duo-me li:first-child::before { content:''; position:absolute; left:calc(100% + 6px); top:calc(50% - 1px); width:44px; height:0; border-top:1.5px solid var(--text-tertiary); }
+      .duo-me li:first-child::after { content:''; position:absolute; left:calc(100% + 48px); top:calc(50% - 5.5px); border:5px solid transparent; border-right:0; border-left:6px solid var(--text-tertiary); }
+      .duo-me.is-last li:first-child::before { left:calc(100% + 6px); top:calc(50% - 1px); width:44px; height:0; background:none; }
+      .duo-me.is-last li:first-child::after { left:calc(100% + 4px); top:calc(50% - 5.5px); border:5px solid transparent; border-left:0; border-right:6px solid var(--text-tertiary); }
+      /* and up again to the next thing to test */
+      .duo-me.is-last li + li::before { top:calc(100% + 7px); }
+      .duo-me.is-last li + li::after { top:calc(100% + 2px); border-top:0; border-bottom:6px solid var(--text-tertiary); }
+      .duo-me.is-last::before { content:''; flex:1; width:1.5px; margin:8px 0 2px 21px; background:var(--text-tertiary); }
+      .duo-me:not(.is-last) { position:relative; }
+      .duo-me:not(.is-last)::after { content:''; position:absolute; left:17px; top:calc(100% + 2px); border:5px solid transparent; border-top:0; border-bottom:6px solid var(--text-tertiary); }
+    }
+
+    /* one night of prop tests (#prop-night): the design log's panel, with the plot across all of it. Along is the
+       clock, from 12:23 to 5:00 am (--t, minutes past midnight); up is 16.5 to 20.5 W, so these are dots and
+       not stems from zero. The slider's track is the clock's axis. */
+    .night .pl { left:calc((var(--t) - 23) / 277 * 100%); height:calc((var(--w) - 16.5) / 4 * 100%); }
+    .night .pl::before { display:none; } .night .pl.is-on::before { display:block; }
+    .night .pl-dots { inset:0 var(--x0) 0; }
+    .night .pl-line { bottom:calc((var(--v) - 16.5) / 4 * 100%); }
+    .night .plog-plot { height:clamp(210px,20vw,290px); margin-top:var(--s2); }
+    .night .plog-what { min-height:3.2em; }
+    .night-step { position:absolute; inset:0; width:100%; height:100%; overflow:visible; clip-path:inset(-4px calc(100% - var(--now,100%)) -4px -4px); }
+    .night-step path { fill:none; stroke:var(--text); stroke-width:2px; vector-effect:non-scaling-stroke; }
+    .night .pl.is-on b { opacity:0; }
+    .night .pl b { transform:translateX(-6px); } .night .pl:not(:first-of-type) b { bottom:auto; top:11px; transform:translateX(-50%); }
+    .night .pl::after { transition:transform .25s var(--ease-spring), opacity .2s; }
+    .night.is-running .pl:not(.is-in)::after { opacity:0; transform:scale(0); } .night.is-running .pl:not(.is-in) b { opacity:0; }
+    .night .plog-key > span + span { display:inline-flex; align-items:center; }
+    .night .k-line { display:inline-flex; align-items:center; gap:8px; margin-left:var(--s4); }
+    .night .k-line::before { content:''; width:18px; height:2px; background:var(--text); }
+    .night-hours { position:relative; height:24px; margin:0 var(--x0) 0 calc(var(--gut) + var(--x0)); font-family:'IBM Plex Mono',monospace; font-size:var(--fs-label-sm); line-height:1.3; color:var(--text-tertiary); }
+    .night-hours span { position:absolute; left:calc((var(--t) - 23) / 277 * 100%); top:0; padding-top:4px; transform:translateX(-50%); white-space:nowrap; }
+    .night-hours span::before { content:''; position:absolute; left:50%; top:-8px; height:8px; border-left:1px solid var(--border-strong); }
+    .night .play-btn { margin-top:var(--s4); }
+    .night .plog-read { display:grid; grid-template-columns:clamp(100px,11vw,156px) minmax(0,1fr); gap:clamp(16px,3vw,44px); align-items:center; }
+    .night-prop { display:block; width:100%; height:auto; }
+    .night-prop use { fill:var(--border-strong); } .night-prop g g path { fill:transparent; } .night-prop :is(.np-hub,.np-cone) { fill:var(--text-tertiary); }
+    .night-prop[data-part="front"] :is(.np-front,.np-froot), .night-prop[data-part="rear"] :is(.np-rear,.np-rroot), .night-prop[data-part="froot"] .np-froot, .night-prop[data-part="rroot"] .np-rroot,
+    .night-prop[data-part="tip"] .np-tip, .night-prop[data-part="curves"] .np-curves, .night-prop[data-part="hub"] .np-hub { fill:var(--signal); }
+    .night-ran { margin-top:var(--s3); font-family:'IBM Plex Mono',monospace; font-size:var(--fs-label); line-height:1.5; color:var(--text-secondary); }
+    @media (min-width:1001px){
+      .night .plog-panel { grid-template-columns:minmax(0,5fr) minmax(0,7fr); grid-template-rows:none; }
+      .night .plog-head { grid-area:1/1; } .night .plog-read { grid-area:1/2; padding-top:clamp(22px,3vw,44px); padding-bottom:0; }
+      .night .plog-art { grid-area:2/1/3/3; }
+    }
+    @media (max-width:1000px){ .night .plog-art { padding-bottom:clamp(12px,2vw,22px); } .night .plog-read { padding-bottom:0; } }
+    @media (max-width:640px){ .night-hours .is-start { display:none; } .night .plog-what { min-height:6.4em; } .night .k-out, .night .k-line { margin-left:var(--s3); } }
+
+    /* three heat maps side by side (#prop-maps), cut out so they sit on the panel in both themes. The colors in
+       the key are the maps' own. */
+    .maps-panel { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border:1px solid var(--border-frame); border-radius:var(--r-frame); background:var(--bg-elev); overflow:hidden; }
+    .map { padding:clamp(12px,1.6vw,24px); text-align:center; }
+    .map + .map { border-left:1px solid var(--border); }
+    .map .img-el { border:0; background:none; }
+    .map-w { margin-top:var(--s4); font:500 clamp(1.3rem,1.9vw,1.7rem)/1.1 'IBM Plex Mono',monospace; color:var(--text); font-variant-numeric:tabular-nums; }
+    .map-t { margin-top:var(--s2); font-size:var(--fs-400); font-weight:600; line-height:1.4; color:var(--text); }
+    .map-d { margin-top:2px; font-size:var(--fs-300); line-height:1.5; color:var(--text-secondary); }
+    .maps-key { grid-column:1/-1; display:flex; flex-wrap:wrap; justify-content:center; gap:6px var(--s5); padding:12px 16px; border-top:1px solid var(--border); font-family:'IBM Plex Mono',monospace; font-size:var(--fs-label-sm); color:var(--text-secondary); }
+    .maps-key span { display:inline-flex; align-items:center; gap:8px; }
+    .maps-key span::before { content:''; width:14px; height:14px; border-radius:2px; background:#DF5050; }
+    .maps-key .k-idle::before { background:#DEDDDB; box-shadow:inset 0 0 0 1px var(--border-strong); } .maps-key .k-push::before { background:#2568BF; }
+    @media (max-width:560px){
+      .maps-panel { grid-template-columns:minmax(0,1fr); }
+      .map { display:grid; grid-template-columns:126px minmax(0,1fr); grid-template-rows:1fr auto auto 1fr; column-gap:var(--s5); padding:var(--s4); text-align:left; }
+      .map .img-el { grid-row:1/5; } .map-w { grid-row:2; margin-top:0; } .map-t { grid-row:3; } .map-d { grid-row:4; }
+      .map + .map { border-left:0; border-top:1px solid var(--border); }
     }
 
     /* The gearbox simulator (#arm-sim-live): the app itself in a frame under a thin bar. The box is a
@@ -1810,7 +1901,7 @@
         <div class="proj-body">
           <div>
             <h3 class="proj-title"><a class="proj-link" href="#project-boat">Autonomous Environmental Survey Boat</a></h3>
-            <p class="proj-desc">A twin-hull boat that drives itself and samples the water, co-founded with Matthew Hong. V1 followed GPS waypoints on its own at St&nbsp;Katharine Docks in London. V3, now in design, gets a custom carrier board and props I refined over 37 CFD runs.</p>
+            <p class="proj-desc">A twin-hull boat that drives itself and samples the water, co-founded with Matthew Hong. V1 followed GPS waypoints on its own at St&nbsp;Katharine Docks in London. V3, now in design, gets a custom carrier board and props I&rsquo;ve refined over more than 350 CFD runs.</p>
           </div>
           <div class="proj-meta"><span class="proj-date">Jan 2026 – Present</span><span class="proj-arrow" aria-hidden="true">View project <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span></div>
         </div>
@@ -1891,7 +1982,7 @@
     <dl class="now-strip reveal">
       <div class="now-cell">
         <dt class="now-k">About to build</dt>
-        <dd><span class="now-t">D.R.E.A.M.S V3</span><span class="now-v">The survey boat&rsquo;s third generation. Next, PCBWay makes the first boards, a printed prop goes on a thrust stand, and I make the winch that lowers the sensor pod.</span></dd>
+        <dd><span class="now-t">D.R.E.A.M.S V3</span><span class="now-v">The survey boat&rsquo;s third generation. Next, PCBWay makes the first boards, a looped prop and a plain one get printed and compared on a thrust stand, and I make the winch that lowers the sensor pod.</span></dd>
       </div>
       <div class="now-cell">
         <dt class="now-k">Designing</dt>
@@ -1903,8 +1994,33 @@
       </div>
     </dl>
 
-    <div class="log-bar reveal"><span>Log · newest first</span><span>Updated <time datetime="2026-12-25">Dec 25, 2026</time></span></div>
+    <div class="log-bar reveal"><span>Log · newest first</span><span>Updated <time datetime="2026-12-28">Dec 28, 2026</time></span></div>
     <div class="log">
+
+      <!-- boat page #boat-night and #boat-heatmaps, which name the sources. 303 runs, P80-P366 and B1-B16, Dec 24-28.
+           Watts are behind the hull at 2.4 kn, with 3 N left over after the drag on that side. -->
+      <article class="log-entry reveal">
+        <div class="log-when">
+          <span class="log-date"><time datetime="2026-12-24">Dec 24</time><span class="log-to"> &ndash; <time datetime="2026-12-28">Dec 28</time></span></span>
+          <span class="log-year">2026</span>
+          <span class="log-new">Latest</span>
+        </div>
+        <div class="log-head">
+          <div class="log-kicker">D.R.E.A.M.S · Props</div>
+          <h2 class="log-title">My prop tests now run day and night</h2>
+        </div>
+        <p class="log-text">In October I ran every prop test by hand: change a dimension, rebuild, solve, read the result, start over. Now an AI coding agent does the boring part. I choose what to test, and it works through the list on copies of my SolidWorks model, all night if it&rsquo;s a long one. Then I read the heat maps, decide what comes next and redraw the model myself when it needs it. Behind the hull, my best looped prop now takes 12.6&nbsp;W, down from 14.9&nbsp;W. A plain three-blade one still beats it, so next both get printed and compared on a thrust stand.</p>
+        <ul class="log-figs cap-list" aria-label="Key figures">
+          <li class="cap-item">About 300 runs in 5 days</li>
+          <li class="cap-item">14.9 &rarr; 12.6&nbsp;W</li>
+          <li class="cap-item">Plain prop: 10.4&nbsp;W</li>
+        </ul>
+        <p class="log-go cap-list"><a class="cap-item cap-link" href="#boat-night" title="Survey boat · how the tests run, and one night of them to replay">Survey boat · Replay a night of tests<svg class="cap-arrow" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></p>
+        <figure class="img-fig log-fig">
+          <img class="img-el img-clickable" data-src="images/web/dreams-v3-prop-best.png" data-w="720 1200 1600" width="1600" height="1200" alt="Render of the best two-loop prop so far, in red, behind the gray leg that carries it under one of V3&rsquo;s hulls" loading="lazy" decoding="async" onerror="imgFallback(this)">
+          <figcaption class="img-cap">My best looped prop so far, in red, behind V3&rsquo;s leg</figcaption>
+        </figure>
+      </article>
 
       <!-- commit bae2d20 of ka1e27/Cycloidal-Gearbox-Simulator, 2026-12-25. Its help text says which shapes are only
            typical; its tests check that the discs turn as the engine says. -->
@@ -1912,7 +2028,6 @@
         <div class="log-when">
           <span class="log-date"><time datetime="2026-12-25">Dec 25</time></span>
           <span class="log-year">2026</span>
-          <span class="log-new">Latest</span>
         </div>
         <div class="log-head">
           <div class="log-kicker">Robotic arm · Gearbox simulator</div>
@@ -2216,7 +2331,7 @@
     </div>
 
     <div class="pd-notes is-one">
-      <div class="pd-note reveal"><h2 class="r-key">Where AI comes in</h2><p class="r-text">AI coding agents wrote the software: the firmware, the vision pipeline and the dashboards. I specified the architecture and did the integration and testing. They also help me draw, route and check the circuit boards in KiCad, where I decide what each board has to do, how it&rsquo;s powered, which parts it uses and where the connectors go.</p></div>
+      <div class="pd-note reveal"><h2 class="r-key">Where AI comes in</h2><p class="r-text">AI coding agents wrote the software: the firmware, the vision pipeline and the dashboards. I specified the architecture and did the integration and testing. They also help me draw, route and check the circuit boards in KiCad, where I decide what each board has to do, how it&rsquo;s powered, which parts it uses and where the connectors go. And they <a class="in-link" href="#boat-night">run my prop tests in CFD</a>: I choose what to test, read the results and redraw the model, and they do the repetitive part in between.</p></div>
     </div>
 
     <a class="maker-cta is-big reveal" href="https://ka1e27.github.io/dreams/" target="_blank" rel="noopener">
@@ -2564,12 +2679,16 @@
       </div>
     </section>
 
-    <!-- Prop design (Oct 19-28, Nov 5 and Dec 24-25, 2026) and the drive (from 2026-10-29). Kyle runs all the CFD; the
-         numbers are from his run log (the "Prop CFD Calculator"). 130 mm: 37 runs (P33-P69), 28 shapes. 110 mm: his
-         choice, 2026-11-25; its runs (from P80, 2026-12-24) were made by an AI agent on his instructions. For 7 N at 1.25 m/s:
-         F27 at 130 mm ~23.4 W, F40 at 110 mm ~23.5 W, F33 at 90 mm ~26.3 W, noise 2-3%. Don't mix these with the
-         47 and 26 W, which are for 7.5 N at 2.5 kn. The 16T motor pulley: Kyle, 2026-11-27. The ~85 to ~60 N belt
-         pull is the 130 mm prop's torque at 3.4 kn on a 20T and a 30T prop pulley (docs/v3/V3_MECHANICAL.md). -->
+    <!-- Prop design (from 2026-10-19) and the drive (from 2026-10-29). Sources: Kyle's run log (the "Prop CFD Calculator"),
+         the run history on Kyle's PC and what Kyle asked for at the time, read 2026-12-28.
+         By hand, to Oct 26: the early props and all 37 runs of the 130 mm one (P33-P69, 28 shapes); a script only read
+         and logged the finished runs. From P80 (2026-12-24) an AI coding agent sets up, solves and logs the runs on
+         Kyle's instructions: 303 of them by Dec 28, and 382 in all.
+         Four sets of numbers, never to be mixed: 47 and 26 W (130 mm, 7.5 N at 2.5 kn) · 23 W at 110 and 130 mm and
+         26 W at 90 (7 N at 2.4 kn, Dec 24, an earlier setup) · the night's 19.5 to 17.2 W (7 N at 2.4 kn, clean water,
+         one run each) · 14.9, 12.6 and 10.4 W (behind the hull at 2.4 kn, 3 N left over after the drag on that side).
+         The 16T motor pulley: Kyle, 2026-11-27. The ~85 to ~60 N belt pull is the 130 mm prop's torque at 3.4 kn on a
+         20T and a 30T prop pulley (docs/v3/V3_MECHANICAL.md). Nothing here is printed yet. -->
     <section class="pd-sec" id="boat-props">
       <div class="pd-split">
         <div class="reveal">
@@ -2577,13 +2696,13 @@
           <div class="spec-strip cols-2">
             <div class="spec-cell"><div class="spec-key">Cruise · 2.5&nbsp;kn</div><div class="spec-val">~26&nbsp;W per prop, down from ~47&nbsp;W</div></div>
             <div class="spec-cell"><div class="spec-key">Sprint · 3.4&nbsp;kn</div><div class="spec-val">~19&nbsp;N for ~100&nbsp;W per prop</div></div>
-            <div class="spec-cell"><div class="spec-key">How</div><div class="spec-val">28 shapes in 37 CFD runs</div></div>
+            <div class="spec-cell"><div class="spec-key">How</div><div class="spec-val">About 70 CFD runs by hand, then about 300 by an AI agent</div></div>
             <div class="spec-cell"><div class="spec-key">Now</div><div class="spec-val">110&nbsp;mm across, for the same power as 130</div></div>
           </div>
         </div>
         <div class="pd-split-text reveal">
           <p>Then I designed the props. They&rsquo;re toroidal: each blade is a closed loop. Three early designs, 85, 90 and 140&nbsp;mm across, showed that cavitation could cut a prop&rsquo;s thrust by 35&ndash;50%, and that a bigger prop isn&rsquo;t more efficient on its own.</p>
-          <p>So I took one 130&nbsp;mm, three-loop design through 28 shapes, usually changing one thing at a time. Each loop leaves the hub at its upper root, turns at the tip and comes back at its lower root, and the blade has its own angle at each. The final shape, F27, makes about 7.7&nbsp;N at 80&nbsp;rad/s, so two of them cover the hulls&rsquo; 13&nbsp;N, and its roots are thick enough to print in tough resin. A script I built with AI coding agents reads each finished run through Flow Simulation&rsquo;s automation API and logs it.</p>
+          <p>So I took one 130&nbsp;mm, three-loop design through 28 shapes, usually changing one thing at a time. Each loop leaves the hub at its front root, turns at the tip and comes back at its rear root, and the blade has its own angle at each. The final shape at that size, F27, makes about 7.7&nbsp;N at 80&nbsp;rad/s, so two of them cover the hulls&rsquo; 13&nbsp;N, and its roots are thick enough to print in tough resin. I ran every one of those tests by hand. A script I built with AI coding agents read the finished runs through Flow Simulation&rsquo;s automation API and logged them.</p>
         </div>
       </div>
 
@@ -2609,9 +2728,9 @@
             <p class="plog-top"><span class="plog-name" data-out="name">F27</span><span class="plog-w" data-out="w">26&nbsp;W</span></p>
             <p class="plog-what" data-out="what">Fins 2&nbsp;mm shorter at the tip. The lowest of all, and the final shape at this size.</p>
             <dl class="plog-dims">
-              <div><dt>Upper root</dt><dd>60&deg;</dd></div>
+              <div><dt>Front root</dt><dd>60&deg;</dd></div>
               <div><dt>Tip</dt><dd>5&deg;</dd></div>
-              <div><dt>Lower root</dt><dd>70&deg;</dd></div>
+              <div><dt>Rear root</dt><dd>70&deg;</dd></div>
               <div><dt>Splay</dt><dd>12.5&deg;</dd></div>
               <div class="is-new"><dt>Fins</dt><dd>26 / 24&nbsp;mm</dd></div>
               <div><dt>Root thickness</dt><dd>3 / 2.5&nbsp;mm</dd></div>
@@ -2623,18 +2742,18 @@
               <thead><tr><th scope="col" class="aspect">Shape</th><th scope="col">What changed</th><th scope="col" class="n">Power</th></tr></thead>
               <tbody>
                 <tr data-w="47" data-dims="35|30|55|7.5|17.5|2"><th scope="row" class="aspect">F</th><td>Where it started: 130&nbsp;mm across, three loops.</td><td class="n">47&nbsp;W</td></tr>
-                <tr data-w="44" data-dims="*45|30|55|7.5|17.5|2"><th scope="row" class="aspect">F2</th><td>Upper root angle up from 35&deg; to 45&deg;. Better.</td><td class="n">44&nbsp;W</td></tr>
-                <tr data-w="43" data-dims="*55|30|55|7.5|17.5|2"><th scope="row" class="aspect">F3</th><td>Upper root up again, to 55&deg;. A little better.</td><td class="n">43&nbsp;W</td></tr>
-                <tr data-w="42" data-dims="55|30|*65|7.5|17.5|2"><th scope="row" class="aspect">F4</th><td>Lower root angle up from 55&deg; to 65&deg;. A little better.</td><td class="n">42&nbsp;W</td></tr>
+                <tr data-w="44" data-dims="*45|30|55|7.5|17.5|2"><th scope="row" class="aspect">F2</th><td>Front root angle up from 35&deg; to 45&deg;. Better.</td><td class="n">44&nbsp;W</td></tr>
+                <tr data-w="43" data-dims="*55|30|55|7.5|17.5|2"><th scope="row" class="aspect">F3</th><td>Front root up again, to 55&deg;. A little better.</td><td class="n">43&nbsp;W</td></tr>
+                <tr data-w="42" data-dims="55|30|*65|7.5|17.5|2"><th scope="row" class="aspect">F4</th><td>Rear root angle up from 55&deg; to 65&deg;. A little better.</td><td class="n">42&nbsp;W</td></tr>
                 <tr data-w="52" data-dims="55|*40|65|7.5|17.5|2" class="is-out"><th scope="row" class="aspect">F5</th><td>Tip angle up from 30&deg; to 40&deg;. Much worse: 9% more thrust for 35% more torque.</td><td class="n">52&nbsp;W</td></tr>
                 <tr data-w="40" data-dims="55|*25|65|7.5|17.5|2"><th scope="row" class="aspect">F6</th><td>Tip down to 25&deg; instead. Better.</td><td class="n">40&nbsp;W</td></tr>
                 <tr data-w="37" data-dims="55|*15|65|7.5|17.5|2"><th scope="row" class="aspect">F7</th><td>Tip down to 15&deg;. Better again.</td><td class="n">37&nbsp;W</td></tr>
                 <tr data-w="33" data-dims="55|*5|65|7.5|17.5|2"><th scope="row" class="aspect">F8</th><td>Tip down to 5&deg;. Better again: 30% less power than the first shape.</td><td class="n">33&nbsp;W</td></tr>
                 <tr data-w="33" data-dims="55|*0|65|7.5|17.5|2" class="is-out"><th scope="row" class="aspect">F9</th><td>Tip flat, at 0&deg;. No better, and 18% less thrust at the same speed.</td><td class="n">33&nbsp;W</td></tr>
                 <tr data-w="59" data-dims="55|*&minus;5|65|7.5|17.5|2" class="is-out"><th scope="row" class="aspect">F10</th><td>Tip past flat, to &minus;5&deg;. Thrust fell 43%, so the tip went back to 5&deg;.</td><td class="n">59&nbsp;W</td></tr>
-                <tr data-w="32" data-dims="55|5|*70|7.5|17.5|2"><th scope="row" class="aspect">F11</th><td>Lower root up from 65&deg; to 70&deg;. About the same.</td><td class="n">32&nbsp;W</td></tr>
-                <tr data-w="32" data-dims="*60|5|70|7.5|17.5|2"><th scope="row" class="aspect">F12</th><td>Upper root up from 55&deg; to 60&deg;. About the same, with 4% more thrust.</td><td class="n">32&nbsp;W</td></tr>
-                <tr data-w="32" data-dims="*65|5|70|7.5|17.5|2" class="is-out"><th scope="row" class="aspect">F13</th><td>Upper root up to 65&deg;. No better, so back to 60&deg;.</td><td class="n">32&nbsp;W</td></tr>
+                <tr data-w="32" data-dims="55|5|*70|7.5|17.5|2"><th scope="row" class="aspect">F11</th><td>Rear root up from 65&deg; to 70&deg;. About the same.</td><td class="n">32&nbsp;W</td></tr>
+                <tr data-w="32" data-dims="*60|5|70|7.5|17.5|2"><th scope="row" class="aspect">F12</th><td>Front root up from 55&deg; to 60&deg;. About the same, with 4% more thrust.</td><td class="n">32&nbsp;W</td></tr>
+                <tr data-w="32" data-dims="*65|5|70|7.5|17.5|2" class="is-out"><th scope="row" class="aspect">F13</th><td>Front root up to 65&deg;. No better, so back to 60&deg;.</td><td class="n">32&nbsp;W</td></tr>
                 <tr data-w="28" data-dims="60|5|70|7.5|*18.5|2"><th scope="row" class="aspect">F14</th><td>Fins 1&nbsp;mm longer. Better: 8% more thrust for 2% less torque.</td><td class="n">28&nbsp;W</td></tr>
                 <tr data-w="29" data-dims="60|5|70|7.5|*20|2"><th scope="row" class="aspect">F15</th><td>Fins 1.5&nbsp;mm longer again, to 20&nbsp;mm. About the same at this speed.</td><td class="n">29&nbsp;W</td></tr>
                 <tr class="is-out"><th scope="row" class="aspect">F16</th><td>Roots splayed 5&deg; outward instead of 7.5&deg;. 4% more torque for the same thrust.</td><td class="n">&ndash;</td></tr>
@@ -2657,22 +2776,180 @@
         <figcaption class="img-cap">Power each 130&nbsp;mm shape needs for 7.5&nbsp;N of thrust at 2.5&nbsp;knots, scaled from its run at 2.4&nbsp;knots. Differences under about 3% are the simulation&rsquo;s own noise. The seven shapes with no number ran only at 3.4&nbsp;knots</figcaption>
       </figure>
 
-      <div class="pd-sub pd-split is-text">
-        <h3 class="pd-h reveal">A smaller prop, and what turns it</h3>
+      <!-- What Kyle asked for, from those chats: 110 mm; two loops; fins that survive full throttle at a standstill;
+           "I'd test to make sure the meshes and everything is right first"; a heat map with every run; reverse, and a
+           plain prop to compare with; a 36 mm hub is fine, with a larger back edge. The list of single steps for a
+           night is the agent's, inside what Kyle asked for. -->
+      <div class="pd-sub pd-split" id="boat-night">
         <div class="pd-split-text reveal">
-          <p>The prop in the drive model is now 110&nbsp;mm across. For 7&nbsp;N of thrust at 2.4&nbsp;knots, the best 110&nbsp;mm shape so far needs about 23&nbsp;W, the same as the 130&nbsp;mm one within the simulation&rsquo;s noise. The best 90&nbsp;mm shape needs about 26&nbsp;W. The newest runs drive themselves: an AI coding agent changes a dimension of my SolidWorks model, checks that it rebuilt, solves it and logs the result.</p>
+          <h3 class="pd-h3">Now the tests run day and night</h3>
+          <p>By hand, a test means changing a dimension in SolidWorks, rebuilding, meshing, solving, reading the result and starting over. Most of that is repetition and waiting. So now I decide what to test, and an AI coding agent sets up the runs and works through them on copies of my model, day and night. They&rsquo;re the tests I&rsquo;d have run myself, only I don&rsquo;t have to sit through them. It has done about 300 in five days.</p>
+          <p>The decisions are still mine. I chose the size (110&nbsp;mm takes the same power as 130, and 90&nbsp;mm takes more), two loops instead of three, and fins that should survive full throttle at a standstill. I had the setup and the mesh checked before trusting the first runs behind the hull. And I asked for a heat map with every run, so I can see which parts of a blade aren&rsquo;t helping. When one shows a problem, I open the model and redraw it.</p>
+        </div>
+        <figure class="img-fig reveal">
+          <div class="duo-box"><div class="duo on-grid">
+            <div class="duo-me">
+              <div class="flow-k">Me</div>
+              <ol class="flow-steps"><li><span class="flow-dot" aria-hidden="true"></span>Decide what to test</li></ol>
+            </div>
+            <div class="duo-ai">
+              <div class="flow-k">AI agent · for every test</div>
+              <ol class="flow-steps">
+                <li>Change one dimension</li>
+                <li>Check that it rebuilt</li>
+                <li>Mesh it and solve it</li>
+                <li>Log the push and the power</li>
+                <li>Draw a heat map</li>
+              </ol>
+            </div>
+            <div class="duo-me is-last">
+              <ol class="flow-steps">
+                <li><span class="flow-dot" aria-hidden="true"></span>Read the results</li>
+                <li><span class="flow-dot" aria-hidden="true"></span>Redraw what isn&rsquo;t working</li>
+              </ol>
+            </div>
+          </div></div>
+          <figcaption class="img-cap">Who does what in a round of testing. The agent&rsquo;s side repeats for each test on the list, about every seven minutes on the night below</figcaption>
+        </figure>
+      </div>
+
+      <!-- Drawn from the table under it by the script ("One night of prop runs"). data-t is minutes past midnight
+           (Pacific, 2026-12-27) when the run finished, data-w its watts scaled to 7 N, data-ran what it really did
+           (push N | power W | rpm), data-part the part of the drawing that lights up, .is-out a change that was put
+           back. Runs P294 and P296-P334, from the queue's own log; the four rows with no number wouldn't rebuild. The
+           queue kept a change that saved more than 0.25 W. The check with the mesh shifted: Dec 28, three positions each. -->
+      <figure class="img-fig plog night reveal" id="prop-night">
+        <div class="plog-panel">
+          <div class="plog-head">
+            <h3 class="tuner-ask">One night, 39 tests</h3>
+            <p>At 12:12&nbsp;am I asked for about seven hours of tests on my two-loop shape. The agent changed one thing at a time and kept only what helped: four changes out of 39. Play the night, or drag across it.</p>
+            <button type="button" class="pd-link play-btn" id="night-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.5v15l12-7.5z"/><path class="i-pause" d="M8 5v14M16 5v14"/></svg><span>Play the night</span></button>
+          </div>
+          <div class="plog-read">
+            <svg class="night-prop" data-part="hub" viewBox="36 6 156 168" aria-hidden="true">
+              <defs><path id="np-shape" d="M102 67C106 50 117 29 128 16Q132 11 138 11H150Q156 11 159 17C169 35 180 52 185 67H151C150 55 147 43 142 31C138 43 137 55 136 67Z"/><clipPath id="np-loop"><use href="#np-shape"/></clipPath></defs>
+              <g><use href="#np-shape"/><g clip-path="url(#np-loop)"><path class="np-rroot" d="M96 52h46v16H96z"/><path class="np-rear" d="M96 36h46v16H96z"/><path class="np-curves" d="M96 24h94v12H96z"/><path class="np-tip" d="M96 8h94v16H96z"/><path class="np-front" d="M142 36h48v16h-48z"/><path class="np-froot" d="M142 52h48v16h-48z"/></g></g>
+              <g transform="matrix(1 0 0 -1 0 180)"><use href="#np-shape"/><g clip-path="url(#np-loop)"><path class="np-rroot" d="M96 52h46v16H96z"/><path class="np-rear" d="M96 36h46v16H96z"/><path class="np-curves" d="M96 24h94v12H96z"/><path class="np-tip" d="M96 8h94v16H96z"/><path class="np-front" d="M142 36h48v16h-48z"/><path class="np-froot" d="M142 52h48v16h-48z"/></g></g>
+              <path class="np-cone" d="M41 90L101 65V115Z"/><path class="np-hub" d="M100 65H186V115H100Z"/>
+            </svg>
+            <div>
+              <p class="plog-top"><span class="plog-name" data-out="time">3:05&nbsp;am</span><span class="plog-w" data-out="w">17.2&nbsp;W</span></p>
+              <p class="plog-what" data-out="what">Hub widened from 30 to 36&nbsp;mm. Saves 0.3&nbsp;W, so it stays. Nothing after it was clearly better.</p>
+              <p class="night-ran" data-out="ran">The run: 7.29&nbsp;N for 18.33&nbsp;W at 764&nbsp;rpm</p>
+            </div>
+          </div>
+          <div class="plog-art">
+            <div class="plog-key"><span>Watts for 7&nbsp;N of push</span><span aria-hidden="true"><span class="k-in">Kept</span><span class="k-out">Put back</span><span class="k-line">Shape to beat</span></span></div>
+            <div class="plog-plot" role="img" aria-label="Power each shape needs for 7 newtons of push, test by test from 12:23 to 5 am. The shape to beat starts at 19.5 watts and drops four times: to 18.3 at 12:35, 18.0 at 12:43, 17.5 at 12:51 and 17.2 at 3:05. The other 35 tests came out about the same or worse.">
+              <span class="pl-line" style="--v:20">20&nbsp;W</span><span class="pl-line" style="--v:19">19</span><span class="pl-line" style="--v:18">18</span><span class="pl-line" style="--v:17">17</span>
+              <div class="pl-dots"></div>
+            </div>
+            <div class="play-range"><label class="sr-only" for="night-time">Time of night</label><input type="range" id="night-time" min="23" max="300" step="1" value="185"></div>
+            <div class="night-hours" aria-hidden="true"><span class="is-start" style="--t:23">12:23&nbsp;am</span><span style="--t:60">1&nbsp;am</span><span style="--t:120">2</span><span style="--t:180">3</span><span style="--t:240">4</span><span style="--t:300">5&nbsp;am</span></div>
+          </div>
+          <details class="plog-all">
+            <summary><span>The whole night, test by test</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="diff-wrap"><table class="diff-table">
+              <thead><tr><th scope="col" class="aspect">Time</th><th scope="col">What changed</th><th scope="col" class="n">Power</th></tr></thead>
+              <tbody>
+                <tr data-t="23" data-w="19.47" data-ran="7.12|19.90|793"><th scope="row" class="aspect">12:23&nbsp;am</th><td>Where the night started: two loops, with the tip I drew.</td><td class="n">19.5&nbsp;W</td></tr>
+                <tr data-t="35" data-w="18.32" data-part="rear" data-ran="7.11|18.73|793"><th scope="row" class="aspect">12:35&nbsp;am</th><td>Rear fin shortened from 29 to 25&nbsp;mm. Saves 1.2&nbsp;W, so it stays.</td><td class="n">18.3&nbsp;W</td></tr>
+                <tr class="is-out"><th scope="row" class="aspect">12:35&nbsp;am</th><td>Rear fin shortened again, to 21&nbsp;mm. The model wouldn&rsquo;t rebuild, so it was skipped.</td><td class="n">&ndash;</td></tr>
+                <tr data-t="43" data-w="18.00" data-part="tip" data-ran="7.41|19.50|793"><th scope="row" class="aspect">12:43&nbsp;am</th><td>Tip moved from 22.5 to 27.5&nbsp;mm along the shaft. Saves 0.3&nbsp;W, so it stays.</td><td class="n">18.0&nbsp;W</td></tr>
+                <tr data-t="51" data-w="17.53" data-part="tip" data-ran="7.34|18.77|773"><th scope="row" class="aspect">12:51&nbsp;am</th><td>Tip moved again, from 27.5 to 32.5&nbsp;mm. Saves 0.5&nbsp;W, so it stays.</td><td class="n">17.5&nbsp;W</td></tr>
+                <tr data-t="59" data-w="18.94" data-part="tip" data-ran="7.11|19.34|764" class="is-out"><th scope="row" class="aspect">12:59&nbsp;am</th><td>Tip shortened from 20 to 16&nbsp;mm. Takes 1.4&nbsp;W more, so it goes back.</td><td class="n">18.9&nbsp;W</td></tr>
+                <tr data-t="68" data-w="17.39" data-part="tip" data-ran="6.95|17.21|764" class="is-out"><th scope="row" class="aspect">1:08&nbsp;am</th><td>Tip lengthened from 20 to 25&nbsp;mm. About the same, so it goes back.</td><td class="n">17.4&nbsp;W</td></tr>
+                <tr data-t="75" data-w="18.89" data-part="tip" data-ran="5.72|14.15|764" class="is-out"><th scope="row" class="aspect">1:15&nbsp;am</th><td>Tip angle down from 20&deg; to 15&deg;. Takes 1.4&nbsp;W more, so it goes back.</td><td class="n">18.9&nbsp;W</td></tr>
+                <tr data-t="84" data-w="18.74" data-part="tip" data-ran="8.41|23.95|764" class="is-out"><th scope="row" class="aspect">1:24&nbsp;am</th><td>Tip angle up from 20&deg; to 26&deg;. Takes 1.2&nbsp;W more, so it goes back.</td><td class="n">18.7&nbsp;W</td></tr>
+                <tr data-t="93" data-w="17.99" data-part="froot" data-ran="6.95|17.81|764" class="is-out"><th scope="row" class="aspect">1:33&nbsp;am</th><td>Front splay down from 26&deg; to 18&deg;. About the same, so it goes back.</td><td class="n">18.0&nbsp;W</td></tr>
+                <tr data-t="100" data-w="17.46" data-part="froot" data-ran="7.27|18.47|764" class="is-out"><th scope="row" class="aspect">1:40&nbsp;am</th><td>Front splay up from 26&deg; to 34&deg;. About the same, so it goes back.</td><td class="n">17.5&nbsp;W</td></tr>
+                <tr data-t="108" data-w="18.31" data-part="front" data-ran="6.67|17.10|764" class="is-out"><th scope="row" class="aspect">1:48&nbsp;am</th><td>Front fin shortened from 29 to 25&nbsp;mm. Takes 0.8&nbsp;W more, so it goes back.</td><td class="n">18.3&nbsp;W</td></tr>
+                <tr data-t="116" data-w="17.29" data-part="front" data-ran="7.30|18.40|764" class="is-out"><th scope="row" class="aspect">1:56&nbsp;am</th><td>Front fin lengthened from 29 to 31&nbsp;mm. About the same, so it goes back.</td><td class="n">17.3&nbsp;W</td></tr>
+                <tr data-t="123" data-w="17.82" data-part="rroot" data-ran="7.02|17.90|764" class="is-out"><th scope="row" class="aspect">2:03&nbsp;am</th><td>Rear splay up from 0&deg; to 6&deg;. About the same, so it goes back.</td><td class="n">17.8&nbsp;W</td></tr>
+                <tr class="is-out"><th scope="row" class="aspect">2:03&nbsp;am</th><td>Rear splay down to &minus;6&deg;. The model wouldn&rsquo;t rebuild, so it was skipped.</td><td class="n">&ndash;</td></tr>
+                <tr data-t="132" data-w="18.28" data-part="froot" data-ran="6.61|16.82|764" class="is-out"><th scope="row" class="aspect">2:12&nbsp;am</th><td>Front root angle down from 50&deg; to 45&deg;. Takes 0.8&nbsp;W more, so it goes back.</td><td class="n">18.3&nbsp;W</td></tr>
+                <tr data-t="140" data-w="19.20" data-part="froot" data-ran="6.60|17.72|764" class="is-out"><th scope="row" class="aspect">2:20&nbsp;am</th><td>Front root angle up from 50&deg; to 55&deg;. Takes 1.7&nbsp;W more, so it goes back.</td><td class="n">19.2&nbsp;W</td></tr>
+                <tr data-t="151" data-w="17.57" data-part="rroot" data-ran="6.71|16.52|764" class="is-out"><th scope="row" class="aspect">2:31&nbsp;am</th><td>Rear root angle down from 65&deg; to 59&deg;. About the same, so it goes back.</td><td class="n">17.6&nbsp;W</td></tr>
+                <tr data-t="159" data-w="17.84" data-part="rroot" data-ran="7.47|19.59|764" class="is-out"><th scope="row" class="aspect">2:39&nbsp;am</th><td>Rear root angle up from 65&deg; to 71&deg;. About the same, so it goes back.</td><td class="n">17.8&nbsp;W</td></tr>
+                <tr data-t="173" data-w="17.64" data-part="curves" data-ran="7.13|18.13|764" class="is-out"><th scope="row" class="aspect">2:53&nbsp;am</th><td>Curves at the tip up from 22 to 26&nbsp;mm. About the same, so it goes back.</td><td class="n">17.6&nbsp;W</td></tr>
+                <tr data-t="179" data-w="17.36" data-part="curves" data-ran="7.23|18.20|764" class="is-out"><th scope="row" class="aspect">2:59&nbsp;am</th><td>Curves at the tip down from 22 to 19&nbsp;mm. About the same, so it goes back.</td><td class="n">17.4&nbsp;W</td></tr>
+                <tr data-t="185" data-w="17.24" data-part="hub" data-ran="7.29|18.33|764"><th scope="row" class="aspect">3:05&nbsp;am</th><td>Hub widened from 30 to 36&nbsp;mm. Saves 0.3&nbsp;W, so it stays. Nothing after it was clearly better.</td><td class="n">17.2&nbsp;W</td></tr>
+                <tr data-t="190" data-w="18.42" data-part="hub" data-ran="6.30|15.84|754" class="is-out"><th scope="row" class="aspect">3:10&nbsp;am</th><td>Hub widened again, from 36 to 42&nbsp;mm. Takes 1.2&nbsp;W more, so it goes back.</td><td class="n">18.4&nbsp;W</td></tr>
+                <tr class="is-out"><th scope="row" class="aspect">3:10&nbsp;am</th><td>Rear fin shortened to 23&nbsp;mm. The model wouldn&rsquo;t rebuild, so it was skipped.</td><td class="n">&ndash;</td></tr>
+                <tr data-t="196" data-w="18.12" data-part="rear" data-ran="6.88|17.68|754" class="is-out"><th scope="row" class="aspect">3:16&nbsp;am</th><td>Rear fin lengthened from 25 to 26&nbsp;mm. Takes 0.9&nbsp;W more, so it goes back.</td><td class="n">18.1&nbsp;W</td></tr>
+                <tr data-t="200" data-w="17.35" data-part="tip" data-ran="7.16|17.93|754" class="is-out"><th scope="row" class="aspect">3:20&nbsp;am</th><td>Tip moved from 32.5 to 35&nbsp;mm along the shaft. About the same, so it goes back.</td><td class="n">17.4&nbsp;W</td></tr>
+                <tr data-t="207" data-w="19.97" data-part="tip" data-ran="5.69|15.13|754" class="is-out"><th scope="row" class="aspect">3:27&nbsp;am</th><td>Tip moved the other way, from 32.5 to 30.5&nbsp;mm. Takes 2.7&nbsp;W more, so it goes back.</td><td class="n">20.0&nbsp;W</td></tr>
+                <tr data-t="215" data-w="18.31" data-part="tip" data-ran="6.80|17.57|754" class="is-out"><th scope="row" class="aspect">3:35&nbsp;am</th><td>Tip shortened from 20 to 18&nbsp;mm. Takes 1.1&nbsp;W more, so it goes back.</td><td class="n">18.3&nbsp;W</td></tr>
+                <tr data-t="221" data-w="17.41" data-part="tip" data-ran="6.80|16.68|754" class="is-out"><th scope="row" class="aspect">3:41&nbsp;am</th><td>Tip lengthened from 20 to 22.5&nbsp;mm. About the same, so it goes back.</td><td class="n">17.4&nbsp;W</td></tr>
+                <tr data-t="226" data-w="17.39" data-part="tip" data-ran="6.55|15.73|754" class="is-out"><th scope="row" class="aspect">3:46&nbsp;am</th><td>Tip angle down from 20&deg; to 17.5&deg;. About the same, so it goes back.</td><td class="n">17.4&nbsp;W</td></tr>
+                <tr data-t="235" data-w="17.86" data-part="tip" data-ran="7.37|19.25|754" class="is-out"><th scope="row" class="aspect">3:55&nbsp;am</th><td>Tip angle up from 20&deg; to 23&deg;. Takes 0.6&nbsp;W more, so it goes back.</td><td class="n">17.9&nbsp;W</td></tr>
+                <tr data-t="240" data-w="17.28" data-part="froot" data-ran="7.03|17.39|754" class="is-out"><th scope="row" class="aspect">4:00&nbsp;am</th><td>Front splay down from 26&deg; to 22&deg;. About the same, so it goes back.</td><td class="n">17.3&nbsp;W</td></tr>
+                <tr data-t="245" data-w="17.36" data-part="froot" data-ran="7.05|17.54|754" class="is-out"><th scope="row" class="aspect">4:05&nbsp;am</th><td>Front splay up from 26&deg; to 30&deg;. About the same, so it goes back.</td><td class="n">17.4&nbsp;W</td></tr>
+                <tr data-t="250" data-w="17.68" data-part="front" data-ran="6.84|17.10|754" class="is-out"><th scope="row" class="aspect">4:10&nbsp;am</th><td>Front fin shortened from 29 to 27&nbsp;mm. About the same, so it goes back.</td><td class="n">17.7&nbsp;W</td></tr>
+                <tr data-t="255" data-w="17.20" data-part="front" data-ran="7.16|17.78|754" class="is-out"><th scope="row" class="aspect">4:15&nbsp;am</th><td>Front fin lengthened from 29 to 30&nbsp;mm. About the same, so it goes back.</td><td class="n">17.2&nbsp;W</td></tr>
+                <tr data-t="261" data-w="18.08" data-part="rroot" data-ran="6.67|16.87|754" class="is-out"><th scope="row" class="aspect">4:21&nbsp;am</th><td>Rear splay up from 0&deg; to 3&deg;. Takes 0.8&nbsp;W more, so it goes back.</td><td class="n">18.1&nbsp;W</td></tr>
+                <tr class="is-out"><th scope="row" class="aspect">4:21&nbsp;am</th><td>Rear splay down to &minus;3&deg;. The model wouldn&rsquo;t rebuild, so it was skipped.</td><td class="n">&ndash;</td></tr>
+                <tr data-t="266" data-w="17.73" data-part="froot" data-ran="6.76|16.85|754" class="is-out"><th scope="row" class="aspect">4:26&nbsp;am</th><td>Front root angle down from 50&deg; to 47.5&deg;. About the same, so it goes back.</td><td class="n">17.7&nbsp;W</td></tr>
+                <tr data-t="271" data-w="17.36" data-part="froot" data-ran="7.19|18.07|754" class="is-out"><th scope="row" class="aspect">4:31&nbsp;am</th><td>Front root angle up from 50&deg; to 52.5&deg;. About the same, so it goes back.</td><td class="n">17.4&nbsp;W</td></tr>
+                <tr data-t="279" data-w="17.99" data-part="rroot" data-ran="6.49|16.10|754" class="is-out"><th scope="row" class="aspect">4:39&nbsp;am</th><td>Rear root angle down from 65&deg; to 62&deg;. Takes 0.8&nbsp;W more, so it goes back.</td><td class="n">18.0&nbsp;W</td></tr>
+                <tr data-t="284" data-w="18.05" data-part="rroot" data-ran="6.85|17.49|754" class="is-out"><th scope="row" class="aspect">4:44&nbsp;am</th><td>Rear root angle up from 65&deg; to 68&deg;. Takes 0.8&nbsp;W more, so it goes back.</td><td class="n">18.1&nbsp;W</td></tr>
+                <tr data-t="289" data-w="17.33" data-part="curves" data-ran="7.09|17.67|754" class="is-out"><th scope="row" class="aspect">4:49&nbsp;am</th><td>Curves at the tip up from 22 to 24&nbsp;mm. About the same, so it goes back.</td><td class="n">17.3&nbsp;W</td></tr>
+                <tr data-t="295" data-w="17.17" data-part="curves" data-ran="7.08|17.46|754" class="is-out"><th scope="row" class="aspect">4:55&nbsp;am</th><td>Curves at the tip down from 22 to 20.5&nbsp;mm. About the same, so it goes back.</td><td class="n">17.2&nbsp;W</td></tr>
+                <tr data-t="300" data-w="17.62" data-part="hub" data-ran="6.74|16.65|754" class="is-out"><th scope="row" class="aspect">5:00&nbsp;am</th><td>Hub widened from 36 to 39&nbsp;mm. About the same, so it goes back.</td><td class="n">17.6&nbsp;W</td></tr>
+              </tbody>
+            </table></div>
+          </details>
+        </div>
+        <figcaption class="img-cap">Power each 110&nbsp;mm shape needs for 7&nbsp;N of push at 2.4&nbsp;knots, in open water. A change stayed if it saved more than a quarter of a watt, and a single run can be off by more than that. So the next night the first shape and the last one kept were run again, averaged over three positions of the mesh: 18.4&nbsp;W and 16.7&nbsp;W</figcaption>
+      </figure>
+
+      <!-- tools/prop_maps.py cuts these out of the full sheets, which open in the enlarged view, and puts all three on
+           one color scale. Behind the hull (runs B1, B15 and B11, and their second speeds), 2026-12-27 and -28. The
+           earlier loops: 22 mm curves, 0.5 mm edge. The best: the night's last kept shape with a 0.4 mm back edge. The
+           plain prop: drawn by the agent when Kyle asked for one. Fin area: 97 cm2 on the
+           loops, 47 on the plain one. Reverse ~37 and ~17 N, full throttle standing still 47 and 32 N, all rough. -->
+      <div class="pd-sub pd-split media-left" id="boat-heatmaps">
+        <div class="pd-split-text reveal">
+          <h3 class="pd-h3">Reading the heat maps</h3>
+          <p>Blue parts of a blade push the boat, red parts push it back, and pale parts do little. On my earlier two-loop shape the tips were pushing backwards, so I opened the model and redrew them myself, narrower and steeper. Almost all of that red is gone.</p>
+          <p>The night&rsquo;s best shape has my tip, but its back edge was 0.3&nbsp;mm thick, too thin to print well. I asked for a thicker one, and 0.4&nbsp;mm costs almost nothing. Behind the hull that prop needs 12.6&nbsp;W, 15% less than my earlier loops.</p>
+          <p>I also had the agent draw a plain three-blade prop of the same size to compare with, and it needs less power than any of my loops. The loops drag about twice as much blade through the water, though they push harder in reverse and at full throttle from a standstill. So I haven&rsquo;t picked one. Next, both get printed and compared on a thrust stand.</p>
+        </div>
+        <figure class="img-fig maps reveal" id="prop-maps">
+          <div class="maps-panel">
+            <div class="map">
+              <img class="img-el img-clickable" data-full="images/web/dreams-prop-map-loops-before.png" data-src="images/web/dreams-prop-push-loops-before.png" data-w="660" width="660" height="840" data-cap="My earlier two loops: pressure, push and lost power, from a run at 793 rpm behind the hull" alt="Heat map of an earlier two-loop prop seen from the front: blue along most of both fins, with a large red patch on the tip of each loop where it pushes backwards" loading="lazy" decoding="async" onerror="imgFallback(this)">
+              <p class="map-w">14.9&nbsp;W</p><p class="map-t">Two loops, earlier</p><p class="map-d">1.1&nbsp;N pushes backwards</p>
+            </div>
+            <div class="map">
+              <img class="img-el img-clickable" data-full="images/web/dreams-prop-map-loops-best.png" data-src="images/web/dreams-prop-push-loops-best.png" data-w="660" width="660" height="840" data-cap="My best two loops so far: pressure, push and lost power, from a run at 764 rpm behind the hull" alt="Heat map of the best two-loop prop so far, seen from the front: narrower tips with only a pale pink patch left on each, and blue along both fins" loading="lazy" decoding="async" onerror="imgFallback(this)">
+              <p class="map-w">12.6&nbsp;W</p><p class="map-t">Two loops, best so far</p><p class="map-d">0.1&nbsp;N pushes backwards</p>
+            </div>
+            <div class="map">
+              <img class="img-el img-clickable" data-full="images/web/dreams-prop-map-plain.png" data-src="images/web/dreams-prop-push-plain.png" data-w="660" width="660" height="840" data-cap="A plain three-blade prop of the same size: pressure, push and lost power, from a run at 936 rpm behind the hull. Its sheet has its own color scale" alt="Heat map of a plain three-blade prop seen from the front: deep blue along the outer half of every blade and almost no red" loading="lazy" decoding="async" onerror="imgFallback(this)">
+              <p class="map-w">10.4&nbsp;W</p><p class="map-t">Plain, three blades</p><p class="map-d">Nothing pushes backwards</p>
+            </div>
+            <div class="maps-key" aria-hidden="true"><span class="k-back">Pushes backwards</span><span class="k-idle">Does little</span><span class="k-push">Pushes the boat</span></div>
+          </div>
+          <figcaption class="img-cap">Where each prop pushes, seen from the front, behind V3&rsquo;s hull at 2.4&nbsp;knots. The watts are for the same push: 3&nbsp;N left over after the drag of the hull and leg. Open one for its pressure and lost-power maps</figcaption>
+        </figure>
+      </div>
+
+      <div class="pd-sub pd-split is-text">
+        <h3 class="pd-h reveal">The drive that turns it</h3>
+        <div class="pd-split-text reveal">
           <p>The motor sits on deck, out of the water, and a 15&nbsp;mm belt runs down a plate on the back of the hull to the prop. A 16-tooth pulley drives a 30-tooth one, so the prop turns a little over half as fast as the motor, a custom 150&nbsp;KV winding of the Flipsky 5048. The big pulley is also easier on the belt: with the 130&nbsp;mm prop at 3.4&nbsp;knots, the belt pulls about 60&nbsp;N instead of 85&nbsp;N. Caleb, Nolan and I are designing the propulsion system together.</p>
-          <p>My first CFD test runs put one hull and its drive at 2.4&nbsp;knots, with the prop stopped and at two speeds. The faster the prop spins, the more drag there is on the leg that holds it, while the hull&rsquo;s barely changes. Next come both hulls with both props turning. Then a printed prop goes on a thrust stand beside a plain one of the same size, because it isn&rsquo;t proven yet that the loops help on a prop this small. Nothing here has been in the water yet.</p>
+          <p>My first CFD runs with the drive on put one hull at 2.4&nbsp;knots, with the prop stopped and at two speeds. The faster the prop spins, the more drag there is on the leg that holds it, while the hull&rsquo;s barely changes. Next come both hulls with both props turning. Nothing here has been in the water yet.</p>
         </div>
       </div>
       <div class="pd-row reveal">
-        <figure class="img-fig" style="--r:1.0">
-          <img class="img-el img-clickable" data-src="images/web/dreams-toroidal-prop-cfd.jpg" data-w="480 660" width="660" height="660" alt="Flow Simulation of an early toroidal propeller seen down its axis: three interlocking loops with flow vectors swirling around them" loading="lazy" decoding="async" onerror="imgFallback(this)">
-          <figcaption class="img-cap">An early toroidal prop in Flow Simulation, seen down its axis</figcaption>
+        <figure class="img-fig" style="--r:1.333">
+          <img class="img-el img-clickable" data-src="images/web/dreams-v3-prop-best.png" data-w="720 1200 1600" width="1600" height="1200" alt="Render of the best two-loop prop so far, in red, behind the gray leg that carries it under one of V3&rsquo;s hulls" loading="lazy" decoding="async" onerror="imgFallback(this)">
+          <figcaption class="img-cap">My best looped prop so far, in red, behind the leg that carries it</figcaption>
         </figure>
         <figure class="img-fig" style="--r:1.333">
           <img class="img-el img-clickable" data-src="images/web/dreams-v3-drive-model.jpg" data-w="720 1200" width="1200" height="900" alt="Render of one of V3&rsquo;s drives from behind: a dark motor mount on deck, a white plate running down the back of the red hull, and a three-loop toroidal prop below it" loading="lazy" decoding="async" onerror="imgFallback(this)">
-          <figcaption class="img-cap">The drive, from our SolidWorks model: motor on deck, belt behind the white plate, three-loop prop below the hull</figcaption>
+          <figcaption class="img-cap">The drive, from our SolidWorks model: motor on deck, belt behind the white plate, an earlier three-loop prop below the hull</figcaption>
         </figure>
         <figure class="img-fig" style="--r:1.828">
           <img class="img-el img-clickable" data-src="images/web/dreams-v3-drive-cfd.jpg" data-w="720 1060" width="1060" height="580" alt="Flow Simulation of one hull and its drive at 2.4 knots, with the water&rsquo;s surface colored by speed: green at the boat&rsquo;s own speed, yellow where the hull slows it" loading="lazy" decoding="async" onerror="imgFallback(this)">
@@ -2924,7 +3201,7 @@
           <div class="bom-row"><span class="b-name">Raspberry Pi 5</span><span class="b-note">navigation · missions · logging · cloud link</span></div>
           <div class="bom-row"><span class="b-name">2× Raspberry Pi Pico 2</span><span class="b-note">motors · winch · RC · sensors · GPS · pod link</span></div>
           <div class="bom-row"><span class="b-name">2× Flipsky VESC on CAN · Flipsky 5048, custom 150&nbsp;KV</span><span class="b-note">16T to 30T belt to each prop · differential drive</span></div>
-          <div class="bom-row"><span class="b-name">2× toroidal prop · 110&nbsp;mm, three loops</span><span class="b-note">to be printed in tough resin</span></div>
+          <div class="bom-row"><span class="b-name">2× prop · 110&nbsp;mm, looped or plain</span><span class="b-note">a thrust stand decides · printed in tough resin</span></div>
           <div class="bom-row"><span class="b-name">u-blox M10 GPS · BNO085 IMU</span><span class="b-note">position + heading · plus a high-g accelerometer and light sensor</span></div>
           <div class="bom-row"><span class="b-name">Fish-finder sonar</span><span class="b-note">water depth · a handheld one for the first tests</span></div>
           <div class="bom-row"><span class="b-name">Seeed XIAO ESP32-S3 pod · RS-485 tether</span><span class="b-note">pH · DO · TDS · turbidity · temp</span></div>
@@ -5062,6 +5339,67 @@ while True:
     show(best);
   })();
 
+  // ── One night of prop runs (#prop-night) ──
+  // Drawn from the rows of the table inside it that have a number. Play runs the night, stopping a moment at each
+  // change that was kept; the pointer, a finger or the slider picks a test. It plays once by itself when it is
+  // first seen, only runs on screen, and waits to be asked under reduced motion.
+  (function () {
+    const fig = document.getElementById('prop-night'); if (!fig) return;
+    const START = 23, END = 300, RATE = 48;                                  // minutes past midnight; night minutes per second
+    const plot = fig.querySelector('.plog-plot'), dots = fig.querySelector('.pl-dots'), dial = document.getElementById('night-time'), btn = document.getElementById('night-play'), prop = fig.querySelector('.night-prop');
+    const out = k => fig.querySelector('.plog-read [data-out="' + k + '"]');
+    const log = Array.from(fig.querySelectorAll('tr[data-w]')).map(tr => {
+      const el = document.createElement('span'), kept = !tr.classList.contains('is-out'); el.className = 'pl' + (kept ? '' : ' is-out');
+      el.style.setProperty('--t', tr.dataset.t); el.style.setProperty('--w', tr.dataset.w); el.appendChild(document.createElement('b')).textContent = tr.cells[2].textContent;
+      return { el, kept, tr, t: +tr.dataset.t, w: +tr.dataset.w, ran: tr.dataset.ran.split('|') };
+    });
+    const best = log.reduce((a, r, i) => r.kept ? i : a, 0);                 // the last change that was kept
+    // the shape to beat: level until a change is kept, then down
+    let d = '', y = 0; log.filter(r => r.kept).forEach((r, i) => { d += (i ? 'H' + (r.t - START) + 'V' : 'M0 ') + (y = (20.5 - r.w).toFixed(2)); });
+    const step = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); step.setAttribute('class', 'night-step'); step.setAttribute('viewBox', '0 0 ' + (END - START) + ' 4'); step.setAttribute('preserveAspectRatio', 'none');
+    svgAdd(step, 'path', { d: d + 'H' + (END - START) }); dots.append(step, ...log.map(r => r.el));
+
+    let at = best, on = false, seen = false, played = false, now = START, hold = 0, last = 0, raf = 0, rest = 0, held = false;
+    function show(i) {
+      const r = log[i], [n, w, rpm] = r.ran; at = i;
+      log.forEach((o, k) => { o.el.classList.toggle('is-on', k === i); o.el.classList.toggle('is-end', (k === 0 || k === best) && Math.abs(o.t - r.t) > 26); });
+      out('time').textContent = r.tr.cells[0].textContent; out('w').textContent = r.tr.cells[2].textContent; out('what').innerHTML = r.tr.cells[1].innerHTML;
+      out('ran').textContent = 'The run: ' + n + '\u00a0N for ' + w + '\u00a0W at ' + rpm + '\u00a0rpm'; prop.dataset.part = r.tr.dataset.part || '';
+      dial.value = r.t; dial.setAttribute('aria-valuetext', r.tr.cells[0].textContent + ', ' + r.w.toFixed(1) + ' watts. ' + r.tr.cells[1].textContent);
+    }
+    const label = () => { btn.classList.toggle('is-on', on); btn.querySelector('span').textContent = on ? 'Pause' : 'Play the night'; };
+    const kick = () => { if (!raf && on && seen) { last = 0; raf = requestAnimationFrame(tick); } };
+    // everything on show, and the test someone picked
+    function stop() { on = false; clearTimeout(rest); fig.classList.remove('is-running'); fig.style.removeProperty('--now'); label(); }
+    function play() {
+      clearTimeout(rest); played = on = true;
+      if (!fig.classList.contains('is-running')) { now = START; hold = .9; fig.classList.add('is-running'); log.forEach((r, i) => r.el.classList.toggle('is-in', !i)); show(0); place(); }
+      label(); kick();
+    }
+    const place = () => { fig.style.setProperty('--now', (now - START) / (END - START) * 100 + '%'); dial.value = Math.round(now); };
+    function tick(ts) {
+      raf = 0; const dt = last ? Math.min(.05, (ts - last) / 1000) : 0; last = ts;
+      if (hold > 0) hold -= dt;
+      else {
+        now = Math.min(END, now + dt * RATE); let i = at;
+        while (i + 1 < log.length && log[i + 1].t <= now) { log[++i].el.classList.add('is-in'); if (log[i].kept) { now = log[i].t; hold = 1.1; break; } }
+        if (i !== at) show(i); place();
+        if (now >= END) { stop(); rest = setTimeout(() => show(best), 900); return; }
+      }
+      if (on && seen) raf = requestAnimationFrame(tick);
+    }
+    const near = t => log.reduce((a, r, i) => Math.abs(r.t - t) < Math.abs(log[a].t - t) ? i : a, 0);
+    const pick = e => { const b = dots.getBoundingClientRect(); stop(); show(near(START + (e.clientX - b.left) / b.width * (END - START))); };
+    btn.addEventListener('click', () => { if (editing()) return; if (on) { on = false; label(); } else play(); });
+    plot.addEventListener('pointerdown', e => { if (!editing()) pick(e); });
+    plot.addEventListener('pointermove', e => { if (!editing() && !on) pick(e); });   // crossing the plot doesn't stop the night
+    // an arrow key moves the slider a minute, which means the next test; a drag means the nearest one
+    dial.addEventListener('pointerdown', () => { held = true; }); ['pointerup', 'pointercancel', 'blur'].forEach(k => dial.addEventListener(k, () => { held = false; }));
+    dial.addEventListener('input', () => { const t = +dial.value; let i = near(t); if (!held && i === at) i += Math.sign(t - log[at].t); stop(); show(Math.max(0, Math.min(log.length - 1, i))); });
+    show(best);
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (!seen) return; if (!played && !reduce && !editing()) play(); else kick(); }, { threshold: .6 }).observe(plot); else seen = true;
+  })();
+
   // ── The gearbox simulator, in the page (#arm-sim-live) ──
   // The app itself, so the page always runs the version that is live. It loads as the reader comes near and
   // sleeps until it is clicked: asleep it takes no wheel, touch or Tab, so the page scrolls straight past it.
@@ -5165,7 +5503,7 @@ while True:
   const lb = document.getElementById('lightbox'), lbImg = document.getElementById('lb-img'), lbCap = document.getElementById('lb-cap'),
         lbCounter = document.getElementById('lb-counter'), lbClose = document.getElementById('lb-close'), lbPrev = document.getElementById('lb-prev'), lbNext = document.getElementById('lb-next');
   let group = [], idx = 0, lastFocus = null;
-  function capOf(img){ const fig = img.closest('.img-fig'); const c = fig && fig.querySelector('.img-cap, .about-cap'); return c ? c.textContent.trim() : (img.alt || ''); }
+  function capOf(img){ if (img.dataset.cap) return img.dataset.cap; const fig = img.closest('.img-fig'); const c = fig && fig.querySelector('.img-cap, .about-cap'); return c ? c.textContent.trim() : (img.alt || ''); }
   // the full-size original, and for a cropped picture the whole of it (data-full)
   function view(i){ if (!group.length) return; idx = (i + group.length) % group.length; const img = group[idx]; lbImg.src = img.dataset.full || img.dataset.src || img.getAttribute('src'); lbImg.alt = img.alt || ''; ['is-ink', 'is-render'].forEach(c => lbImg.classList.toggle(c, img.classList.contains(c))); lbCap.textContent = capOf(img); lbCounter.textContent = String(idx+1).padStart(2,'0') + ' / ' + String(group.length).padStart(2,'0'); const multi = group.length > 1; lbPrev.style.display = lbNext.style.display = multi ? '' : 'none'; }
   function openLb(img){ const scope = document.querySelector('.tab-content.active') || document; // skip figures inside collapsed chapters — they aren't on screen
@@ -5268,7 +5606,7 @@ while True:
     '.pd-kicker', '.pd-title', '.pd-intro', '.r-key', '.r-text', '.spec-key', '.spec-val', '.pd-tag', '.robot-rank',
     '.pd-h', '.pd-h3', '.pd-state', '.step-n', '.pd-chapter-t', '.pd-chapter-s', '.spot-item .t', '.spot-item .d',
     '.pd-split-text p',
-    '.flow-k', '.flow-steps li', '.flow-aside', '.drive-side > p', '.tuner-ask', '.plog-head p',
+    '.flow-k', '.flow-steps li', '.flow-aside', '.drive-side > p', '.tuner-ask', '.plog-head p', '.map-w', '.map-t', '.map-d',
     '.diff-table td', '.diff-table tbody th', '.bom-row .b-name', '.bom-row .b-note', '.c-label',
     '.about-text p', '.about-detail-label', '.about-detail-value', '.about-cap',
     '.exp-date', '.exp-role', '.exp-org', '.exp-desc', '.exp-highlight',
