@@ -30,6 +30,17 @@ from the repo root after changing one of those renders, then run `responsive_ima
 python tools/foam_assets.py
 ```
 
+## prop_maps.py → images/web/dreams-prop-push-*.png
+
+Cuts the boat page's three prop heat maps out of the full sheets
+(`images/web/dreams-prop-map-*.png`), clears the white around them and puts all three on
+one color scale. Run it from the repo root after replacing a sheet, then run
+`responsive_images.py`. It needs Pillow and numpy.
+
+```bash
+python tools/prop_maps.py
+```
+
 ## resume.html → Kyle_Tran_Resume.pdf
 
 The source of the résumé that the site's Résumé buttons download. It replaced a
